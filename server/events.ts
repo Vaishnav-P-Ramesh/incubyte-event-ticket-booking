@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import type { DatabaseSync } from 'node:sqlite';
+import type { DatabaseQuery } from './database.js';
 import { Router } from 'express';
 import { z } from 'zod';
-import { requireAdmin } from './auth';
-import { HttpError, validate } from './http';
+import { requireAdmin } from './auth.js';
+import { HttpError, validate } from './http.js';
 
 type EventRow = {
   id: string;
@@ -54,8 +54,8 @@ function eventResponse(event: EventRow) {
   return { ...event, startsAt: new Date(event.startsAt).toISOString(), price: event.price / 100 };
 }
 
-export function initializeEvents(db: DatabaseSync) {
-  db.exec(`
+export function initializeEvents(db: DatabaseQuery) {
+  return db.script(`
     CREATE TABLE IF NOT EXISTS events (
       id TEXT PRIMARY KEY,
       code TEXT NOT NULL UNIQUE,
@@ -71,24 +71,23 @@ export function initializeEvents(db: DatabaseSync) {
   `);
 }
 
-export function eventsRouter(db: DatabaseSync, now: () => number) {
+export function eventsRouter(db: DatabaseQuery, now: () => number) {
   const routes = Router();
-  const byId = db.prepare(`SELECT ${fields} FROM events WHERE id = ? AND deleted_at IS NULL`);
-  function requireEvent(id: string) {
-    const row = byId.get(id) as EventRow | undefined;
+  async function requireEvent(id: string) {
+    const row = await db.first<EventRow>(`SELECT ${fields} FROM events WHERE id = ? AND deleted_at IS NULL`, id);
     if (!row) throw new HttpError(404, 'Event not found.');
     return row;
   }
 
-  routes.get('/', (_request, response) => {
-    const rows = db.prepare(`
+  routes.get('/', async (_request, response) => {
+    const rows = await db.all<EventRow>(`
       SELECT ${fields} FROM events WHERE deleted_at IS NULL AND starts_at > ?
       ORDER BY starts_at, name, id
-    `).all(now()) as EventRow[];
+    `, now());
     response.json(rows.map(eventResponse));
   });
 
-  routes.get('/search', (request, response) => {
+  routes.get('/search', async (request, response) => {
     const query = validate(filters, request.query);
     if (query.dateFrom !== undefined && query.dateTo !== undefined && query.dateFrom > query.dateTo) {
       throw new HttpError(400, 'End date must be on or after the start date.');
@@ -109,55 +108,62 @@ export function eventsRouter(db: DatabaseSync, now: () => number) {
     const active = conditions.filter(([, value]) => value !== undefined);
     const where = ['deleted_at IS NULL', ...active.map(([sql]) => sql)].join(' AND ');
     const values = active.map(([, value]) => value as string | number);
-    const rows = db.prepare(`
+    const rows = await db.all<EventRow>(`
       SELECT ${fields} FROM events WHERE ${where} ORDER BY starts_at, name, id
-    `).all(...values) as EventRow[];
+    `, ...values);
     response.json(rows.map(eventResponse));
   });
 
-  routes.post('/', requireAdmin, (request, response) => {
+  routes.post('/', requireAdmin, async (request, response) => {
     const event = validate(createEvent, request.body);
     const id = randomUUID();
-    const result = db.prepare(`
+    const row = await db.first<EventRow>(`
       INSERT INTO events (id, code, name, venue, category, starts_at, price_minor, available_seats)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(code) DO NOTHING
-    `).run(id, event.code, event.name, event.venue, event.category, event.startsAt, event.price, event.availableSeats);
-    if (result.changes === 0) throw new HttpError(409, 'That event code is already in use.');
-    response.status(201).json(eventResponse(requireEvent(id)));
+      RETURNING ${fields}
+    `, id, event.code, event.name, event.venue, event.category, event.startsAt, event.price, event.availableSeats);
+    if (!row) throw new HttpError(409, 'That event code is already in use.');
+    response.status(201).json(eventResponse(row));
   });
 
-  routes.put('/:id', requireAdmin, (request, response) => {
+  routes.put('/:id', requireAdmin, async (request, response) => {
     const id = request.params.id;
     const event = validate(eventDetails, request.body);
-    const result = db.prepare(`
+    const row = await db.first<EventRow>(`
       UPDATE OR IGNORE events
       SET code = ?, name = ?, venue = ?, category = ?, starts_at = ?, price_minor = ?
       WHERE id = ? AND deleted_at IS NULL
-    `).run(event.code, event.name, event.venue, event.category, event.startsAt, event.price, id);
-    const row = requireEvent(id);
-    if (result.changes === 0) throw new HttpError(409, 'That event code is already in use.');
+      RETURNING ${fields}
+    `, event.code, event.name, event.venue, event.category, event.startsAt, event.price, id);
+    if (!row) {
+      await requireEvent(id);
+      throw new HttpError(409, 'That event code is already in use.');
+    }
     response.json(eventResponse(row));
   });
 
-  routes.delete('/:id', requireAdmin, (request, response) => {
-    const result = db.prepare(`
+  routes.delete('/:id', requireAdmin, async (request, response) => {
+    const changes = await db.run(`
       UPDATE events SET deleted_at = ? WHERE id = ? AND deleted_at IS NULL
-    `).run(now(), request.params.id);
-    if (result.changes === 0) throw new HttpError(404, 'Event not found.');
+    `, now(), request.params.id);
+    if (changes === 0) throw new HttpError(404, 'Event not found.');
     response.status(204).end();
   });
 
-  routes.post('/:id/add-seats', requireAdmin, (request, response) => {
+  routes.post('/:id/add-seats', requireAdmin, async (request, response) => {
     const { seats } = validate(extraSeats, request.body);
     const id = request.params.id;
-    const result = db.prepare(`
+    const row = await db.first<EventRow>(`
       UPDATE events SET available_seats = available_seats + ?
       WHERE id = ? AND deleted_at IS NULL AND available_seats <= ? - coalesce((
         SELECT sum(tickets) FROM bookings WHERE event_id = events.id AND status = 'confirmed'
       ), 0)
-    `).run(seats, id, Number.MAX_SAFE_INTEGER - seats);
-    const row = requireEvent(id);
-    if (result.changes === 0) throw new HttpError(400, 'Total available seats exceed the supported limit.');
+      RETURNING ${fields}
+    `, seats, id, Number.MAX_SAFE_INTEGER - seats);
+    if (!row) {
+      await requireEvent(id);
+      throw new HttpError(400, 'Total available seats exceed the supported limit.');
+    }
     response.json(eventResponse(row));
   });
 

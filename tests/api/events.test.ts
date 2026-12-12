@@ -18,7 +18,7 @@ const sample = {
 
 beforeEach(async () => {
   api = await fixture();
-  provisionAdmin(api.db, admin);
+  await provisionAdmin(api.db, admin);
   await api.request('/api/auth/register', 'POST', member);
   adminToken = await api.token(admin);
   memberToken = await api.token(member);

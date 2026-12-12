@@ -1,15 +1,16 @@
 import express from 'express';
-import type { DatabaseSync } from 'node:sqlite';
-import { authenticated, authRouter, initializeAccounts } from './auth';
-import { errorHandler } from './http';
-import { eventsRouter, initializeEvents } from './events';
-import { bookingRoutes, initializeBookings } from './bookings';
+import type { Database } from './database.js';
+import { authenticated, authRouter, initializeAccounts } from './auth.js';
+import { errorHandler } from './http.js';
+import { eventsRouter, initializeEvents } from './events.js';
+import { bookingRoutes, initializeBookings } from './bookings.js';
 
-export function createApp(db: DatabaseSync, secret: string, now: () => number = Date.now) {
-  db.exec('PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;');
-  initializeAccounts(db);
-  initializeEvents(db);
-  initializeBookings(db);
+export async function createApp(db: Database, secret: string, now: () => number = Date.now) {
+  await db.transaction(async transaction => {
+    await initializeAccounts(transaction);
+    await initializeEvents(transaction);
+    await initializeBookings(transaction);
+  });
   const requireUser = authenticated(db, secret);
   const booking = bookingRoutes(db, now);
   const app = express();

@@ -1,10 +1,11 @@
 import 'dotenv/config';
-import { provisionAdmin } from './auth';
-import { openDatabase } from './config';
+import { provisionAdmin } from './auth.js';
+import { openDatabase } from './config.js';
+import { hostedDatabase } from './turso.js';
 
-const db = openDatabase();
+const db = process.argv.includes('--hosted') ? hostedDatabase() : openDatabase();
 try {
-  const user = provisionAdmin(db, {
+  const user = await provisionAdmin(db, {
     email: process.env.ADMIN_EMAIL,
     password: process.env.ADMIN_PASSWORD,
   });

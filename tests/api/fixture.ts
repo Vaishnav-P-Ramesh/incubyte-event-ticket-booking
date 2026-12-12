@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { once } from 'node:events';
 import { createApp } from '../../server/app';
+import { localDatabase } from '../../server/database';
 
 export const testSecret = 'a-fake-signing-secret-for-automated-tests-only';
 export const currentTime = Date.parse('2035-06-01T12:00:00Z');
@@ -11,8 +12,9 @@ export const member = { email: 'member@example.test', password: 'member-passphra
 export const admin = { email: 'admin@example.test', password: 'admin-passphrase' };
 
 export async function startApi(databasePath: string, now = () => currentTime) {
-  const db = new DatabaseSync(databasePath);
-  const server = createApp(db, testSecret, now).listen(0, '127.0.0.1');
+  const db = localDatabase(new DatabaseSync(databasePath));
+  const app = await createApp(db, testSecret, now);
+  const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('Test API did not bind a port');

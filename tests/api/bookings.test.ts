@@ -15,7 +15,7 @@ const details = {
 
 beforeEach(async () => {
   api = await fixture();
-  provisionAdmin(api.db, admin);
+  await provisionAdmin(api.db, admin);
   await api.request('/api/auth/register', 'POST', member);
   await api.request('/api/auth/register', 'POST', other);
   [adminToken, memberToken, otherToken] = await Promise.all([

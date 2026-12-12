@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import type { DatabaseSync } from 'node:sqlite';
+import type { Database, DatabaseQuery } from './database.js';
 import { Router } from 'express';
 import { z } from 'zod';
-import type { User } from './auth';
-import { HttpError, validate } from './http';
+import type { User } from './auth.js';
+import { HttpError, validate } from './http.js';
 
 type BookingRow = {
   id: string;
@@ -29,8 +29,8 @@ const selectBooking = `
   FROM bookings b JOIN events e ON e.id = b.event_id
 `;
 
-export function initializeBookings(db: DatabaseSync) {
-  db.exec(`
+export function initializeBookings(db: DatabaseQuery) {
+  return db.script(`
     CREATE TABLE IF NOT EXISTS bookings (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL REFERENCES users(id),
@@ -66,33 +66,21 @@ function bookingResponse(row: BookingRow) {
   };
 }
 
-// Acquire the SQLite writer lock before reading inventory or booking state.
-function transaction<T>(db: DatabaseSync, work: () => T): T {
-  db.exec('BEGIN IMMEDIATE');
-  try {
-    const result = work();
-    db.exec('COMMIT');
-    return result;
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
-  }
-}
-
-export function bookingRoutes(db: DatabaseSync, now: () => number) {
+export function bookingRoutes(db: Database, now: () => number) {
   const events = Router();
   const bookings = Router();
-  const findBooking = db.prepare(`${selectBooking} WHERE b.id = ?`);
+  const findBooking = (connection: DatabaseQuery, id: string) =>
+    connection.first<BookingRow>(`${selectBooking} WHERE b.id = ?`, id);
 
-  events.post('/:id/book', (request, response) => {
+  events.post('/:id/book', async (request, response) => {
     const { tickets } = validate(ticketsSchema, request.body);
     const eventId = request.params.id;
     const user = response.locals.user as User;
-    const booking = transaction(db, () => {
-      const event = db.prepare(`
+    const booking = await db.transaction(async transaction => {
+      const event = await transaction.first<{ startsAt: number; price: number; availableSeats: number }>(`
         SELECT starts_at AS startsAt, price_minor AS price, available_seats AS availableSeats
         FROM events WHERE id = ? AND deleted_at IS NULL
-      `).get(eventId) as { startsAt: number; price: number; availableSeats: number } | undefined;
+      `, eventId);
       if (!event) throw new HttpError(404, 'Event not found.');
       const bookedAt = now();
       if (event.startsAt <= bookedAt) throw new HttpError(409, 'This event has already started.');
@@ -101,34 +89,36 @@ export function bookingRoutes(db: DatabaseSync, now: () => number) {
       if (!Number.isSafeInteger(total)) throw new HttpError(400, 'Booking total exceeds the supported limit.');
 
       const id = randomUUID();
-      db.prepare('UPDATE events SET available_seats = available_seats - ? WHERE id = ?').run(tickets, eventId);
-      db.prepare(`
+      await transaction.run('UPDATE events SET available_seats = available_seats - ? WHERE id = ?', tickets, eventId);
+      await transaction.run(`
         INSERT INTO bookings (id, user_id, event_id, tickets, unit_minor, total_minor, booked_at, status)
         VALUES (?, ?, ?, ?, ?, ?, ?, 'confirmed')
-      `).run(id, user.id, eventId, tickets, event.price, total, bookedAt);
-      return bookingResponse(findBooking.get(id) as BookingRow);
+      `, id, user.id, eventId, tickets, event.price, total, bookedAt);
+      const created = await findBooking(transaction, id);
+      if (!created) throw new Error('The booking could not be read within its transaction.');
+      return bookingResponse(created);
     });
     response.status(201).json(booking);
   });
 
-  bookings.get('/me', (_request, response) => {
+  bookings.get('/me', async (_request, response) => {
     const user = response.locals.user as User;
-    const rows = db.prepare(`${selectBooking} WHERE b.user_id = ? ORDER BY b.booked_at DESC, b.id`).all(user.id) as BookingRow[];
+    const rows = await db.all<BookingRow>(`${selectBooking} WHERE b.user_id = ? ORDER BY b.booked_at DESC, b.id`, user.id);
     response.json(rows.map(bookingResponse));
   });
 
-  bookings.post('/:id/cancel', (request, response) => {
+  bookings.post('/:id/cancel', async (request, response) => {
     const user = response.locals.user as User;
     const id = request.params.id;
-    const cancelled = transaction(db, () => {
-      const booking = findBooking.get(id) as BookingRow | undefined;
+    const cancelled = await db.transaction(async transaction => {
+      const booking = await findBooking(transaction, id);
       if (!booking) throw new HttpError(404, 'Booking not found.');
       if (booking.userId !== user.id) throw new HttpError(403, 'Only the person who booked can cancel.');
       if (booking.status === 'cancelled') throw new HttpError(409, 'This booking is already cancelled.');
       if (booking.startsAt <= now()) throw new HttpError(409, 'Cancellation closes when the event starts.');
 
-      db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(id);
-      db.prepare('UPDATE events SET available_seats = available_seats + ? WHERE id = ?').run(booking.tickets, booking.eventId);
+      await transaction.run("UPDATE bookings SET status = 'cancelled' WHERE id = ?", id);
+      await transaction.run('UPDATE events SET available_seats = available_seats + ? WHERE id = ?', booking.tickets, booking.eventId);
       return bookingResponse({ ...booking, status: 'cancelled' });
     });
     response.json(cancelled);

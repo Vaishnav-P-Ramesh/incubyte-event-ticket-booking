@@ -47,7 +47,7 @@ test('event access requires an active signed token', async () => {
 
 test('local provisioning creates an admin without a public admin endpoint', async () => {
   const { provisionAdmin } = await import('../../server/auth');
-  provisionAdmin(api.db, admin);
+  await provisionAdmin(api.db, admin);
   const login = await api.request('/api/auth/login', 'POST', admin);
   expect(login.status).toBe(200);
   expect(login.body.user.role).toBe('admin');
