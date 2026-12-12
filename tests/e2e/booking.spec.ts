@@ -5,6 +5,15 @@ const admin = { email: 'admin@example.test', password: 'admin-test-passphrase' }
 const startsAt = localDateTime(new Date(Date.now() + 7 * 24 * 60 * 60 * 1_000).toISOString());
 const capture = process.env.EVENTLINE_SCREENSHOTS === '1';
 
+test('the signed-out header takes mobile users straight to the sign-in form', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click({ timeout: 3500 });
+  await expect(page.getByLabel('Email')).toBeFocused();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  if (capture) await page.screenshot({ path: 'docs/screenshots/mobile-sign-in.png', fullPage: true, animations: 'disabled' });
+});
+
 async function signIn(page: Page, email: string, password: string) {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
