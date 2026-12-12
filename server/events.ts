@@ -38,14 +38,14 @@ const eventDetails = z.object({
 const createEvent = eventDetails.extend({ availableSeats: wholeSeats });
 const extraSeats = z.object({ seats: wholeSeats.positive() });
 
-const filterDate = z.union([z.iso.date().transform(value => Date.parse(value)), dateTime]);
+const calendarDate = z.iso.date().transform(value => Date.parse(value));
 const decimal = z.string().trim().regex(/^\d+(?:\.\d{1,2})?$/).transform(Number).pipe(price);
 const filters = z.object({
   name: label.optional(),
   venue: label.optional(),
   category: label.optional(),
-  dateFrom: filterDate.optional(),
-  dateTo: filterDate.optional(),
+  dateFrom: z.union([calendarDate, dateTime]).optional(),
+  dateTo: z.union([calendarDate.transform(value => value + 86_399_999), dateTime]).optional(),
   minPrice: decimal.optional(),
   maxPrice: decimal.optional(),
 });
@@ -90,9 +90,7 @@ export function eventsRouter(db: DatabaseSync, now: () => number) {
 
   routes.get('/search', (request, response) => {
     const query = validate(filters, request.query);
-    const dateEnd = query.dateTo !== undefined && typeof request.query.dateTo === 'string'
-      && request.query.dateTo.length === 10 ? query.dateTo + 86_399_999 : query.dateTo;
-    if (query.dateFrom !== undefined && dateEnd !== undefined && query.dateFrom > dateEnd) {
+    if (query.dateFrom !== undefined && query.dateTo !== undefined && query.dateFrom > query.dateTo) {
       throw new HttpError(400, 'End date must be on or after the start date.');
     }
     if (query.minPrice !== undefined && query.maxPrice !== undefined && query.minPrice > query.maxPrice) {
@@ -104,7 +102,7 @@ export function eventsRouter(db: DatabaseSync, now: () => number) {
       ['instr(lower(venue), lower(?)) > 0', query.venue],
       ['lower(category) = lower(?)', query.category],
       ['starts_at >= ?', query.dateFrom],
-      ['starts_at <= ?', dateEnd],
+      ['starts_at <= ?', query.dateTo],
       ['price_minor >= ?', query.minPrice],
       ['price_minor <= ?', query.maxPrice],
     ] as const;
