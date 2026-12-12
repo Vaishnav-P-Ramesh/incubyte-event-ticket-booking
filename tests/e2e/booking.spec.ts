@@ -8,10 +8,10 @@ const capture = process.env.EVENTLINE_SCREENSHOTS === '1';
 test('the signed-out header takes mobile users straight to the sign-in form', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  if (capture) await page.screenshot({ path: 'docs/screenshots/mobile-sign-in.png', fullPage: true, animations: 'disabled' });
   await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click({ timeout: 3500 });
   await expect(page.getByLabel('Email')).toBeFocused();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
-  if (capture) await page.screenshot({ path: 'docs/screenshots/mobile-sign-in.png', fullPage: true, animations: 'disabled' });
 });
 
 async function signIn(page: Page, email: string, password: string) {
@@ -37,6 +37,7 @@ async function eventForm(page: Page, name: string, code: string, category = 'Con
 
 test('an admin creates an event and a member searches, books and cancels tickets', async ({ page }) => {
   await page.goto('/');
+  if (capture) await page.screenshot({ path: 'docs/screenshots/sign-in.png', fullPage: true, animations: 'disabled' });
   await signIn(page, admin.email, admin.password);
   await eventForm(page, 'Midnight Strings', 'STRINGS');
   if (capture) {

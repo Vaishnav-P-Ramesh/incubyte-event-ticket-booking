@@ -46,11 +46,13 @@ vercel env run -e production -- node --import tsx server/create-admin.ts --hoste
 
 ## Screenshots
 
+![Eventline sign-in with serif typography and a blue ticket illustration](docs/screenshots/sign-in.png)
+
 ![Upcoming events dashboard with filters and three event cards](docs/screenshots/events.png)
 
 ![Booking history with a confirmed ticket booking and cancellation action](docs/screenshots/bookings.png)
 
-[Mobile events dashboard](docs/screenshots/mobile-events.png)
+[Mobile sign-in](docs/screenshots/mobile-sign-in.png) · [Mobile events dashboard](docs/screenshots/mobile-events.png)
 
 ## API
 
@@ -99,6 +101,8 @@ I used OpenAI Codex for implementation, tests, and verification. I supplied the 
 I used GPT-6.2 Astra through the Codex CLI as an engineering advisor. Astra advised on the build sequence, SQLite transaction boundaries and test cases, and the recovery from the Windows Git permissions problem. It also reviewed the result before publication. The executor made the changes and verified them.
 
 For the optional live deployment, I used Codex to adapt the existing API for Vercel and to verify the hosted workflow. Astra advised on keeping the same SQLite schema and on testing concurrent bookings against the hosted database.
+
+For the visual refresh, I supplied Tessel as a reference. Codex adapted its typography, grid lines and cobalt accents to Eventline and built an original ticket illustration in CSS.
 
 AI sped up the work across the backend, frontend, and browser tests. The failing tests were important for checking that the resulting behavior came from the intended implementation. In particular, the two-connection final-seat test and the cancellation boundary tests turned the inventory advice into observable checks. The build and browser runs also caught issues in the test fixture and sign-in flow that needed corrections.
 
