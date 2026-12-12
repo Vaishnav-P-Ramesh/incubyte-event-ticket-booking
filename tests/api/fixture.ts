@@ -16,9 +16,10 @@ export async function startApi(databasePath: string, now = () => currentTime) {
   await once(server, 'listening');
   const address = server.address();
   if (!address || typeof address === 'string') throw new Error('Test API did not bind a port');
+  const { port } = address;
 
   async function request(path: string, method = 'GET', body?: unknown, token?: string) {
-    const response = await fetch(`http://127.0.0.1:${address.port}${path}`, {
+    const response = await fetch(`http://127.0.0.1:${port}${path}`, {
       method,
       headers: {
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),

@@ -6,13 +6,13 @@ export default defineConfig({
   workers: 1,
   use: {
     baseURL: 'http://127.0.0.1:4173',
+    actionTimeout: 8_000,
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
       command: 'npm exec -- tsx tests/e2e/serve.ts',
-      url: 'http://127.0.0.1:3311/api/auth/ready',
       wait: { stdout: /Test API listening/ },
     },
     {

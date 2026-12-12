@@ -34,6 +34,7 @@ test('an admin creates an event and a member searches, books and cancels tickets
   await page.getByLabel('Email').fill('visitor@example.test');
   await page.getByLabel('Password').fill('visitor-test-password');
   await page.getByRole('button', { name: 'Register', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Account created');
   await signIn(page, 'visitor@example.test', 'visitor-test-password');
 
   await page.getByLabel('Event name').fill('strings');
