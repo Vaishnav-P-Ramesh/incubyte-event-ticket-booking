@@ -84,3 +84,9 @@ export function authenticated(db: DatabaseSync, secret: string): RequestHandler 
     throw new HttpError(401, 'Please sign in to continue.');
   };
 }
+
+export const requireAdmin: RequestHandler = (_request, response, next) => {
+  const user = response.locals.user as User;
+  if (user.role !== 'admin') throw new HttpError(403, 'This action requires an admin account.');
+  next();
+};
