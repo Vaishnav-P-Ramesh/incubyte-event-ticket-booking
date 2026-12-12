@@ -19,6 +19,12 @@ async function start() {
 }
 
 export default async function handler(request: IncomingMessage, response: ServerResponse) {
+  const url = new URL(request.url ?? '/', 'http://localhost');
+  const route = url.searchParams.get('__eventline_route');
+  if (url.pathname === '/api/dispatch' && route) {
+    url.searchParams.delete('__eventline_route');
+    request.url = `/api/${route}${url.search}`;
+  }
   let ready;
   try {
     app ??= start();

@@ -3,5 +3,8 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "regions": ["bom1"]
+  "regions": ["bom1"],
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/dispatch?__eventline_route=:path*" }
+  ]
 }

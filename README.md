@@ -2,6 +2,8 @@
 
 Eventline is a full-stack event ticket booking system built for the Incubyte TDD kata. Members register, sign in, search for events, book available tickets, and cancel eligible bookings. Admins create, edit, and delete events and add seats from the same dashboard.
 
+[Open the live Vercel app](https://incubyte-event-ticket-booking-pi.vercel.app)
+
 ## Run locally
 
 You need Git and Node.js 24.16 or later. Node provides SQLite, so there is no separate database service to install.
@@ -31,6 +33,16 @@ Start the API in one terminal and the frontend in a second terminal.
 Open [the local frontend](http://127.0.0.1:5173). The Vite development server sends API requests to the backend. The database starts empty. Admins can add events while signed in, including events with zero seats.
 
 To build and preview the frontend, run `npm run build` and `npm exec -- vite preview --host 127.0.0.1`. Keep the backend running with `npm start` for the preview.
+
+## Hosted setup
+
+Vercel serves the React build and routes `/api/*` to the Express application. Production and Preview each use a separate Turso SQLite database through the Vercel Marketplace integration. Set `JWT_SECRET` separately in each Vercel environment. The normal local commands continue to use the on-disk SQLite file.
+
+To provision a hosted admin, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your local process environment and run the admin command against the intended Vercel environment.
+
+```sh
+vercel env run -e production -- node --import tsx server/create-admin.ts --hosted
+```
 
 ## Screenshots
 
@@ -85,6 +97,8 @@ Git history records the failing tests before the corresponding implementation fo
 I used OpenAI Codex for implementation, tests, and verification. I supplied the assessment as the project specification and selected Express with TypeScript, file-backed SQLite, a local admin setup command, and a public repository. Codex implemented the REST API and React/Tailwind interface, wrote and ran the test-first slices, captured browser screenshots, and prepared the submission materials.
 
 I used GPT-6.2 Astra through the Codex CLI as an engineering advisor. Astra advised on the build sequence, SQLite transaction boundaries and test cases, and the recovery from the Windows Git permissions problem. It also reviewed the result before publication. The executor made the changes and verified them.
+
+For the optional live deployment, I used Codex to adapt the existing API for Vercel and to verify the hosted workflow. Astra advised on keeping the same SQLite schema and on testing concurrent bookings against the hosted database.
 
 AI sped up the work across the backend, frontend, and browser tests. The failing tests were important for checking that the resulting behavior came from the intended implementation. In particular, the two-connection final-seat test and the cancellation boundary tests turned the inventory advice into observable checks. The build and browser runs also caught issues in the test fixture and sign-in flow that needed corrections.
 
