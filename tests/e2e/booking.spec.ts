@@ -5,6 +5,37 @@ const admin = { email: 'admin@example.test', password: 'admin-test-passphrase' }
 const startsAt = localDateTime(new Date(Date.now() + 7 * 24 * 60 * 60 * 1_000).toISOString());
 const capture = process.env.EVENTLINE_SCREENSHOTS === '1';
 
+test('featured screenings lead to the matching booking view on the same page', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const login = await page.request.post('/api/auth/login', { data: admin });
+  expect(login.ok()).toBeTruthy();
+  const { token } = await login.json();
+  const event = await page.request.post('/api/events', {
+    headers: { Authorization: `Bearer ${token}` },
+    data: {
+      code: 'DEMO-MOVIE-PREVIEW', name: 'A Screen in the Dark', venue: 'Eventline Demo Cinema', category: 'Cinema',
+      startsAt: new Date(Date.now() + 6 * 24 * 60 * 60 * 1_000).toISOString(), price: 190, availableSeats: 12,
+    },
+  });
+  expect(event.status()).toBe(201);
+
+  await page.goto('/');
+  const navigationStart = await page.evaluate(() => performance.timeOrigin);
+  const featured = page.getByRole('region', { name: 'Featured screenings' });
+  await page.getByRole('link', { name: 'Browse screenings', exact: true }).click();
+  await expect(featured.getByRole('heading', { name: 'A Screen in the Dark' })).toBeVisible();
+  await expect(featured.getByRole('article').first()).toHaveCSS('animation-name', 'none');
+  await featured.getByRole('button', { name: 'Sign in to book A Screen in the Dark' }).click();
+  await expect(page.getByLabel('Email')).toBeFocused();
+  await page.getByLabel('Email').fill(admin.email);
+  await page.getByLabel('Password').fill(admin.password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Search results' })).toBeVisible();
+  await expect(page.getByLabel('Event name')).toHaveValue('A Screen in the Dark');
+  await expect(page.getByRole('button', { name: 'Book A Screen in the Dark' })).toBeVisible();
+  expect(await page.evaluate(() => performance.timeOrigin)).toBe(navigationStart);
+});
+
 test('the signed-out header takes mobile users straight to the sign-in form', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');

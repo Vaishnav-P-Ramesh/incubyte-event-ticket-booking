@@ -28,6 +28,22 @@ afterEach(async () => { await api.close(); });
 const create = (overrides = {}) => api.request('/api/events', 'POST', { ...sample, ...overrides }, adminToken);
 const list = () => api.request('/api/events', 'GET', undefined, memberToken);
 
+test('the public screening preview includes only upcoming demo cinema events', async () => {
+  const cinema = { category: 'Cinema' };
+  const later = await create({ ...cinema, code: 'DEMO-MOVIE-LATER', name: 'Later demo' });
+  const earlier = await create({ ...cinema, code: 'DEMO-MOVIE-EARLY', name: 'Earlier demo', startsAt: '2035-06-03T18:00:00Z' });
+  await create({ ...cinema, code: 'PRIVATE-CINEMA', name: 'Private cinema event' });
+  await create({ code: 'DEMO-MOVIE-CONCERT', name: 'Different category' });
+  await create({ ...cinema, code: 'DEMO-MOVIE-PAST', startsAt: '2035-06-01T12:00:00Z' });
+  const removed = await create({ ...cinema, code: 'DEMO-MOVIE-DELETED' });
+  await api.request(`/api/events/${removed.body.id}`, 'DELETE', undefined, adminToken);
+
+  const featured = await api.request('/api/featured-screenings');
+  expect(featured.status).toBe(200);
+  expect(featured.body).toEqual([earlier.body, later.body]);
+  expect((await api.request('/api/events')).status).toBe(401);
+});
+
 test('admin creates an event with all required fields and members can list it', async () => {
   const created = await create();
   expect(created.status).toBe(201);
