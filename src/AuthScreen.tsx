@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { message, request, type Session } from './api';
+import { message, request, type Session, type TicketEvent } from './api';
+import { FeaturedScreenings } from './FeaturedScreenings';
 
 export function Brand() {
   return <span className="brand"><span className="brand-mark" aria-hidden="true" />Eventline</span>;
@@ -22,14 +23,20 @@ function TicketIllustration() {
   );
 }
 
-export function AuthScreen({ onLogin, expired }: { onLogin: (session: Session) => void; expired: boolean }) {
+export function AuthScreen({ onLogin, expired }: { onLogin: (session: Session, selectedTitle: string) => void; expired: boolean }) {
   const [register, setRegister] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [pending, setPending] = useState(false);
+  const [selectedTitle, setSelectedTitle] = useState('');
   const emailField = useRef<HTMLInputElement>(null);
+
+  function chooseScreening(event: TicketEvent) {
+    setSelectedTitle(event.name);
+    emailField.current?.focus();
+  }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -43,7 +50,7 @@ export function AuthScreen({ onLogin, expired }: { onLogin: (session: Session) =
         setPassword('');
         setNotice('Account created. Sign in to find your next event.');
       } else {
-        onLogin(await request<Session>('/auth/login', { method: 'POST', body: { email, password } }));
+        onLogin(await request<Session>('/auth/login', { method: 'POST', body: { email, password } }), selectedTitle);
       }
     } catch (problem) {
       setError(message(problem));
@@ -63,11 +70,22 @@ export function AuthScreen({ onLogin, expired }: { onLogin: (session: Session) =
           }}>{register ? 'Register' : 'Sign in'}</a>
         </div>
       </header>
-      <main className="shell auth-layout">
-        <div className="auth-intro">
-          <h1>Find your next <span>live event.</span></h1>
-          <p>Book tickets for concerts, theatre, sports and more.</p>
-          <section className="auth-content" id="account" aria-labelledby="account-heading">
+      <main className="shell landing-shell">
+        <section className="auth-layout" aria-labelledby="landing-heading">
+          <div className="auth-intro">
+            <h1 id="landing-heading">Find your next <span>night out.</span></h1>
+            <p>Discover events and screenings, then book and manage your tickets in one place.</p>
+            <a className="button primary" href="#screenings">Browse screenings</a>
+          </div>
+          <TicketIllustration />
+        </section>
+        <FeaturedScreenings onPick={chooseScreening} />
+        <section className="landing-account" id="account" aria-labelledby="account-heading">
+          <div className="account-intro">
+            <p className="account-title">{selectedTitle || 'Your Eventline account'}</p>
+            <p>{selectedTitle ? 'Sign in to find this screening in the booking dashboard.' : 'Book seats, view your tickets and cancel eligible bookings.'}</p>
+          </div>
+          <div className="auth-content">
             <h2 id="account-heading">{register ? 'Create your account' : 'Sign in'}</h2>
             <form className="field-stack" onSubmit={submit}>
               <label>Email <input ref={emailField} name="email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required /></label>
@@ -84,9 +102,8 @@ export function AuthScreen({ onLogin, expired }: { onLogin: (session: Session) =
               setError('');
               setNotice('');
             }}>{register ? 'Back to sign in' : 'Create an account'}</button>
-          </section>
-        </div>
-        <TicketIllustration />
+          </div>
+        </section>
       </main>
     </>
   );

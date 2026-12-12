@@ -1,0 +1,49 @@
+import { useEffect, useState } from 'react';
+import { districtMoviesUrl } from '../shared/screenings';
+import { cost, request, showDate, type TicketEvent } from './api';
+
+export function FeaturedScreenings({ onPick }: { onPick: (event: TicketEvent) => void }) {
+  const [screenings, setScreenings] = useState<TicketEvent[] | 'error' | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    request<TicketEvent[]>('/featured-screenings', { signal: controller.signal }).then(
+      events => { if (!controller.signal.aborted) setScreenings(events); },
+      () => { if (!controller.signal.aborted) setScreenings('error'); },
+    );
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <section id="screenings" className="landing-screenings" aria-labelledby="screenings-heading" tabIndex={-1}>
+      <div className="landing-section-heading">
+        <h2 id="screenings-heading">Featured screenings</h2>
+        <p>Movie titles from <a href={districtMoviesUrl} target="_blank" rel="noreferrer">District</a>. Dates, venues and prices are for demo bookings only.</p>
+      </div>
+      {screenings === null && <p className="empty" role="status">Loading screenings…</p>}
+      {screenings === 'error' && <p className="empty" role="alert">Screenings are temporarily unavailable.</p>}
+      {screenings && screenings !== 'error' && (screenings.length ? (
+        <div className="screening-grid">
+          {screenings.map((event, index) => (
+            <article className="screening-card" key={event.id}>
+              <div className={`screening-art screening-art-${index % 3}`} aria-hidden="true"><span /><span /></div>
+              <div className="screening-details">
+                <time dateTime={event.startsAt}>{showDate(event.startsAt)}</time>
+                <h3>{event.name}</h3>
+                <p>{event.venue}</p>
+                <div className="screening-cta">
+                  <strong>{cost(event.price)}</strong>
+                  <button className="button secondary" type="button" disabled={event.availableSeats === 0}
+                    aria-label={event.availableSeats ? `Sign in to book ${event.name}` : undefined}
+                    onClick={() => onPick(event)}>
+                    {event.availableSeats ? 'Sign in to book' : 'Sold out'}
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : <p className="empty">No demo screenings are scheduled right now.</p>)}
+    </section>
+  );
+}

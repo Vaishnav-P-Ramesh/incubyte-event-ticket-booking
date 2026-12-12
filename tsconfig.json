@@ -10,5 +10,5 @@
     "esModuleInterop": true,
     "skipLibCheck": true
   },
-  "include": ["api", "server", "src", "tests", "*.config.ts"]
+  "include": ["api", "scripts", "server", "shared", "src", "tests", "*.config.ts"]
 }

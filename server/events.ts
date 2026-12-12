@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import type { DatabaseQuery } from './database.js';
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
 import { requireAdmin } from './auth.js';
 import { HttpError, validate } from './http.js';
+import { cinemaCategory, demoScreeningCodePrefix } from '../shared/screenings.js';
 
 type EventRow = {
   id: string;
@@ -52,6 +53,17 @@ const filters = z.object({
 
 function eventResponse(event: EventRow) {
   return { ...event, startsAt: new Date(event.startsAt).toISOString(), price: event.price / 100 };
+}
+
+export function featuredScreenings(db: DatabaseQuery, now: () => number): RequestHandler {
+  return async (_request, response) => {
+    const rows = await db.all<EventRow>(`
+      SELECT ${fields} FROM events
+      WHERE deleted_at IS NULL AND starts_at > ? AND code GLOB ? AND lower(category) = ?
+      ORDER BY starts_at, name, id LIMIT 6
+    `, now(), `${demoScreeningCodePrefix}*`, cinemaCategory.toLowerCase());
+    response.json(rows.map(eventResponse));
+  };
 }
 
 export function initializeEvents(db: DatabaseQuery) {

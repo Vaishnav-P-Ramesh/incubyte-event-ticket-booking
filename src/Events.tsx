@@ -1,9 +1,10 @@
 import type { FormEvent } from 'react';
 import { cost, showDate, type TicketEvent } from './api';
+import { isDemoScreening } from '../shared/screenings';
 
 export type EventAction = 'book' | 'edit' | 'addSeats' | 'delete';
 
-export function SearchEvents({ onSearch }: { onSearch: (query: string) => void }) {
+export function SearchEvents({ initialName, onSearch }: { initialName: string; onSearch: (query: string) => void }) {
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -20,7 +21,7 @@ export function SearchEvents({ onSearch }: { onSearch: (query: string) => void }
   return (
     <form className="filters" onSubmit={search} onReset={() => onSearch('')} aria-label="Find events">
       <div className="filter-fields">
-        <label className="search-name">Event name<input name="name" type="search" placeholder="Search by name" /></label>
+        <label className="search-name">Event name<input name="name" type="search" placeholder="Search by name" defaultValue={initialName} /></label>
         <label>Venue<input name="venue" placeholder="Any venue" /></label>
         <label>Category<input name="category" placeholder="Any category" /></label>
         <label>From date<input name="dateFrom" type="date" /></label>
@@ -39,6 +40,7 @@ export function SearchEvents({ onSearch }: { onSearch: (query: string) => void }
 function categoryColor(category: string) {
   switch (category.toLowerCase()) {
     case 'concert': return 'violet';
+    case 'cinema': return 'violet';
     case 'conference': return 'blue';
     case 'sports': return 'green';
     case 'theatre': return 'clay';
@@ -55,7 +57,7 @@ export function EventCard({ event, now, admin, onAction }: {
     <article className="event-card">
       <div className={`event-cover tone-${categoryColor(event.category)}`}>
         <span className="cover-pattern" aria-hidden="true" />
-        <span className="category">{event.category}</span>
+        <span className="category">{isDemoScreening(event) ? 'Demo screening' : event.category}</span>
       </div>
       <div className="card-body">
         <time className="card-date" dateTime={event.startsAt}>{showDate(event.startsAt)}</time>

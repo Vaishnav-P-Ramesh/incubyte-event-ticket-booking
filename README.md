@@ -4,6 +4,8 @@ Eventline is a full-stack event ticket booking system built for the Incubyte TDD
 
 [Open the live Vercel app](https://incubyte-event-ticket-booking-pi.vercel.app)
 
+The public landing page previews demo screenings. Choosing a screening opens sign-in and carries the selection into the events dashboard within the same React page. Interface animations follow the browser’s reduced-motion preference.
+
 ## Run locally
 
 You need Git and Node.js 24.16 or later. Node provides SQLite, so there is no separate database service to install.
@@ -46,13 +48,13 @@ vercel env run -e production -- node --import tsx server/create-admin.ts --hoste
 
 ## Screenshots
 
-![Eventline sign-in with serif typography and a blue ticket illustration](docs/screenshots/sign-in.png)
+![Eventline landing page with the ticket illustration and featured screenings](docs/screenshots/sign-in.png)
 
 ![Upcoming events dashboard with filters and three event cards](docs/screenshots/events.png)
 
 ![Booking history with a confirmed ticket booking and cancellation action](docs/screenshots/bookings.png)
 
-[Mobile sign-in](docs/screenshots/mobile-sign-in.png) · [Mobile events dashboard](docs/screenshots/mobile-events.png)
+[Mobile landing and sign-in](docs/screenshots/mobile-sign-in.png) · [Mobile events dashboard](docs/screenshots/mobile-events.png)
 
 ## API
 
@@ -62,6 +64,7 @@ All event and booking routes require an `Authorization: Bearer <token>` header. 
 | --- | --- | --- |
 | `POST /api/auth/register` | Public | `email`, `password` |
 | `POST /api/auth/login` | Public | `email`, `password` |
+| `GET /api/featured-screenings` | Public | Up to six upcoming demo cinema events |
 | `GET /api/events` | Signed in | Upcoming events ordered by start time |
 | `GET /api/events/search` | Signed in | `name`, `venue`, `category`, `dateFrom`, `dateTo`, `minPrice`, `maxPrice` |
 | `POST /api/events` | Admin | `code`, `name`, `venue`, `category`, `startsAt`, `price`, `availableSeats` |
@@ -73,6 +76,12 @@ All event and booking routes require an `Authorization: Bearer <token>` header. 
 | `POST /api/bookings/:id/cancel` | Booking owner | Returns the tickets before the event starts |
 
 Search combines the supplied filters. Name and venue accept partial matches, and category uses a case-insensitive match. Price and date ranges include their endpoints. Date-only API values refer to calendar days in UTC. Browser date filters use the local day and send UTC instants. Search can find past events, whose booking controls are disabled.
+
+## Demo screenings
+
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD`, start the backend, then run `npm run seed:screenings`. Set `EVENTLINE_URL` to seed a hosted Eventline instance. Each screening has a stable code, so rerunning the command preserves existing events and inventory.
+
+Film titles come from [District’s upcoming movies](https://www.district.in/movies/upcoming-movies). Eventline’s demo schedules, venues, prices and reservations are fictional.
 
 ## Booking and inventory
 
@@ -103,6 +112,8 @@ I used GPT-6.2 Astra through the Codex CLI as an engineering advisor. Astra advi
 For the optional live deployment, I used Codex to adapt the existing API for Vercel and to verify the hosted workflow. Astra advised on keeping the same SQLite schema and on testing concurrent bookings against the hosted database.
 
 For the visual refresh, I supplied Tessel as a reference. Codex adapted its typography, grid lines and cobalt accents to Eventline and built an original ticket illustration in CSS.
+
+I supplied District as the source for demo movie titles. Codex added the public screening preview, carried the selected title into the authenticated dashboard, and tested the single-page flow and reduced-motion behavior.
 
 AI sped up the work across the backend, frontend, and browser tests. The failing tests were important for checking that the resulting behavior came from the intended implementation. In particular, the two-connection final-seat test and the cancellation boundary tests turned the inventory advice into observable checks. The build and browser runs also caught issues in the test fixture and sign-in flow that needed corrections.
 

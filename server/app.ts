@@ -2,7 +2,7 @@ import express from 'express';
 import type { Database } from './database.js';
 import { authenticated, authRouter, initializeAccounts } from './auth.js';
 import { errorHandler } from './http.js';
-import { eventsRouter, initializeEvents } from './events.js';
+import { eventsRouter, featuredScreenings, initializeEvents } from './events.js';
 import { bookingRoutes, initializeBookings } from './bookings.js';
 
 export async function createApp(db: Database, secret: string, now: () => number = Date.now) {
@@ -17,6 +17,7 @@ export async function createApp(db: Database, secret: string, now: () => number 
   app.disable('x-powered-by');
   app.use(express.json({ limit: '16kb' }));
   app.use('/api/auth', authRouter(db, secret));
+  app.get('/api/featured-screenings', featuredScreenings(db, now));
   app.use('/api/events', requireUser, eventsRouter(db, now), booking.events);
   app.use('/api/bookings', requireUser, booking.bookings);
   app.use(errorHandler);

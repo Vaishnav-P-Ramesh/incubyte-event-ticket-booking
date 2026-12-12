@@ -10,6 +10,7 @@
     "dev": "vite --host 127.0.0.1",
     "dev:api": "tsx watch server/index.ts",
     "admin:create": "tsx server/create-admin.ts",
+    "seed:screenings": "tsx scripts/add-demo-screenings.ts",
     "start": "tsx server/index.ts",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",

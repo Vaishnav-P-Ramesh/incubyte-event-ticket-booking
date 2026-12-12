@@ -1,0 +1,59 @@
+import 'dotenv/config';
+import { cinemaCategory, demoScreeningCodePrefix } from '../shared/screenings.js';
+
+const screenings = [
+  { suffix: 'FINAL-PIECE', name: 'The Final Piece', days: 5, price: 180, availableSeats: 36 },
+  { suffix: 'ABEER', name: 'Abeer', days: 9, price: 200, availableSeats: 42 },
+  { suffix: 'ANGRY-BIRDS-3', name: 'The Angry Birds Movie 3', days: 13, price: 240, availableSeats: 58 },
+  { suffix: 'MOONWALK', name: 'Moonwalk', days: 15, price: 190, availableSeats: 38 },
+  { suffix: 'REALITY', name: 'Reality', days: 17, price: 220, availableSeats: 44 },
+  { suffix: 'JUMANJI', name: 'Jumanji: Open World', days: 23, price: 260, availableSeats: 64 },
+];
+
+const base = new URL(process.env.EVENTLINE_URL || 'http://127.0.0.1:3001');
+const localHttp = base.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname);
+if (base.protocol !== 'https:' && !localHttp) throw new Error('Use HTTPS for a hosted Eventline URL.');
+const email = process.env.ADMIN_EMAIL;
+const password = process.env.ADMIN_PASSWORD;
+if (!email || !password) throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD for your Eventline admin.');
+
+async function post(path: string, body: unknown, token?: string) {
+  const response = await fetch(new URL(path, base), {
+    method: 'POST',
+    redirect: 'error',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  if (!response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error(`Eventline returned HTTP ${response.status} for ${path} without a JSON response.`);
+  }
+  return { response, data: await response.json() };
+}
+
+const { response: login, data: session } = await post('/api/auth/login', { email, password });
+if (!login.ok || session.user?.role !== 'admin' || !session.token) throw new Error('Could not sign in as an Eventline admin.');
+
+const now = new Date();
+for (const [index, screening] of screenings.entries()) {
+  const startsAt = new Date(now);
+  startsAt.setUTCDate(now.getUTCDate() + screening.days);
+  startsAt.setUTCHours(13 + index % 3, 30, 0, 0);
+  const { response, data } = await post('/api/events', {
+    code: demoScreeningCodePrefix + screening.suffix,
+    name: screening.name,
+    venue: `Eventline Demo Cinema, Studio ${1 + index % 3}`,
+    category: cinemaCategory,
+    startsAt: startsAt.toISOString(),
+    price: screening.price,
+    availableSeats: screening.availableSeats,
+  }, session.token);
+  if (response.status === 409) {
+    console.log(`Already added: ${screening.name}`);
+    continue;
+  }
+  if (response.status !== 201) throw new Error(`Could not add "${screening.name}": ${data.error ?? response.status}`);
+  console.log(`Added: ${screening.name}`);
+}

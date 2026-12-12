@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { cost, localDateTime, message, type Booking, type SessionRequest, type TicketEvent } from './api';
 import type { EventAction } from './Events';
+import { isDemoScreening } from '../shared/screenings';
 
 export type Action = { kind: 'create' }
   | { kind: EventAction; event: TicketEvent }
@@ -56,6 +57,7 @@ export function ActionDialog({ action, call, onClose, onComplete }: {
       submitLabel = 'Confirm booking';
       fields = <>
         <p className="dialog-context">{action.event.name}</p>
+        {isDemoScreening(action.event) && <p className="field-hint">This is a demo reservation. It does not provide admission to a cinema.</p>}
         <label>Tickets<input name="tickets" type="number" min="1" max={action.event.availableSeats} step="1" required value={tickets} onChange={event => setTickets(event.target.value)} /></label>
         <div className="dialog-total"><span>Total</span><strong>{cost(action.event.price * Number(tickets))}</strong></div>
       </>;

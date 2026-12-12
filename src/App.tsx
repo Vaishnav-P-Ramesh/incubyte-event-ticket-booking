@@ -93,11 +93,14 @@ export function App() {
   const events = useResource<TicketEvent[]>(call, session && page === 'events' ? eventPath : null, refresh);
   const bookings = useResource<Booking[]>(call, session && page === 'bookings' ? '/bookings/me' : null, refresh);
 
-  if (!session) return <AuthScreen expired={expired} onLogin={newSession => {
+  if (!session) return <AuthScreen expired={expired} onLogin={(newSession, selectedTitle) => {
     setExpired(false);
     setNotice('');
+    setPage('events');
+    setQuery(selectedTitle ? new URLSearchParams({ name: selectedTitle }).toString() : '');
     changeStorage(newSession);
     setSession(newSession);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }} />;
 
   const isAdmin = session.user.role === 'admin';
@@ -133,7 +136,7 @@ export function App() {
           <h1>{showingEvents ? query ? 'Search results' : 'Upcoming events' : 'My bookings'}</h1>
           {showingEvents && isAdmin && <button className="button accent" onClick={() => setAction({ kind: 'create' })}>Add event</button>}
         </section>
-        {showingEvents && <SearchEvents key={page} onSearch={value => {
+        {showingEvents && <SearchEvents key={page} initialName={new URLSearchParams(query).get('name') ?? ''} onSearch={value => {
           setQuery(value);
           setRefresh(current => current + 1);
           setNotice('');

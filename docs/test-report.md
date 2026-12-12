@@ -5,10 +5,10 @@ Verified on Windows with Node.js 24.21.0, Vitest 4.1.12 and Chromium through Pla
 | Check | Command | Result |
 | --- | --- | --- |
 | Authentication API | `npm test` | 6 passed |
-| Events API | `npm test` | 9 passed |
+| Events API and public screenings | `npm test` | 10 passed |
 | Bookings API | `npm test` | 10 passed |
 | Database transaction isolation | `npm test` | 1 passed |
-| Chromium workflows | `npm run test:e2e` | 3 passed |
+| Chromium workflows | `npm run test:e2e` | 4 passed |
 | TypeScript and Vite production build | `npm run build` | Passed |
 | Fresh-checkout setup | README install, admin provisioning and both local servers | Passed |
 | Hosted preview and redeployment | Vercel and Turso integration smoke tests | Passed |
@@ -19,14 +19,16 @@ Coverage from `npm run test:coverage` includes the server entry points.
 
 | Metric | Coverage |
 | --- | ---: |
-| Statements | 78.27% (227/290) |
+| Statements | 78.57% (231/294) |
 | Branches | 55.14% (59/107) |
-| Functions | 83.56% (61/73) |
-| Lines | 78.29% (202/258) |
+| Functions | 84% (63/75) |
+| Lines | 78.62% (206/262) |
 
 The API tests cover the credential and role checks, duplicate event codes, all search filter fields, validation errors, and the exact start-time boundary. Booking checks exercise two database connections competing for the last seat, recorded prices after an event edit, insufficient inventory, booking isolation, and cancellation restoring seats once. The transaction isolation test verifies that a failed transaction cannot roll back another request's write. Local coverage includes the hosted database adapter, API process launcher, and admin CLI entry point, which the local HTTP tests do not exercise.
 
 The Chromium tests cover registration, sign-in, search, booking, cancellation, event creation, editing, adding seats, and deleting events. They verify that the mobile header focuses the sign-in form and that the sign-in and event screens fit a 390 px viewport without horizontal scrolling.
+
+The screening checks verify that the landing page lists only upcoming demo cinema events. Chromium verifies that choosing a featured screening focuses sign-in, opens the matching event after authentication without reloading the document, and respects the reduced-motion setting.
 
 The fresh-checkout smoke test installed dependencies with `npm ci`, created the SQLite file with `npm run admin:create` and started both servers. It created an event through the frontend proxy, registered a member, booked two tickets and verified that cancellation returned both seats.
 
