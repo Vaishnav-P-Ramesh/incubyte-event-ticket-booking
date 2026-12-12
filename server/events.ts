@@ -154,7 +154,9 @@ export function eventsRouter(db: DatabaseSync, now: () => number) {
     const id = request.params.id;
     const result = db.prepare(`
       UPDATE events SET available_seats = available_seats + ?
-      WHERE id = ? AND deleted_at IS NULL AND available_seats <= ?
+      WHERE id = ? AND deleted_at IS NULL AND available_seats <= ? - coalesce((
+        SELECT sum(tickets) FROM bookings WHERE event_id = events.id AND status = 'confirmed'
+      ), 0)
     `).run(seats, id, Number.MAX_SAFE_INTEGER - seats);
     const row = requireEvent(id);
     if (result.changes === 0) throw new HttpError(400, 'Total available seats exceed the supported limit.');
