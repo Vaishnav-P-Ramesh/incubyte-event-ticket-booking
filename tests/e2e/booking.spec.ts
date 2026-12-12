@@ -5,6 +5,18 @@ const admin = { email: 'admin@example.test', password: 'admin-test-passphrase' }
 const startsAt = localDateTime(new Date(Date.now() + 7 * 24 * 60 * 60 * 1_000).toISOString());
 const capture = process.env.EVENTLINE_SCREENSHOTS === '1';
 
+test('desktop shows the sign-in form beside the ticket artwork', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const hero = page.locator('.auth-layout');
+  const email = hero.getByLabel('Email', { exact: true });
+  await expect(email).toBeInViewport({ timeout: 3500 });
+  const formPosition = await email.boundingBox();
+  const artworkPosition = await hero.locator('.ticket-illustration').boundingBox();
+  expect(formPosition!.x + formPosition!.width).toBeLessThan(artworkPosition!.x);
+});
+
 test('featured screenings lead to the matching booking view on the same page', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const login = await page.request.post('/api/auth/login', { data: admin });
