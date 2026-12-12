@@ -8,7 +8,7 @@ Verified on Windows with Node.js 24.21.0, Vitest 4.1.12 and Chromium through Pla
 | Events API and public screenings | `npm test` | 10 passed |
 | Bookings API | `npm test` | 10 passed |
 | Database transaction isolation | `npm test` | 1 passed |
-| Chromium workflows | `npm run test:e2e` | 4 passed |
+| Chromium workflows | `npm run test:e2e` | 5 passed |
 | TypeScript and Vite production build | `npm run build` | Passed |
 | Fresh-checkout setup | README install, admin provisioning and both local servers | Passed |
 | Hosted preview and redeployment | Vercel and Turso integration smoke tests | Passed |
@@ -29,6 +29,8 @@ The API tests cover the credential and role checks, duplicate event codes, all s
 The Chromium tests cover registration, sign-in, search, booking, cancellation, event creation, editing, adding seats, and deleting events. They verify that the mobile header focuses the sign-in form and that the sign-in and event screens fit a 390 px viewport without horizontal scrolling.
 
 The screening checks verify that the landing page lists only upcoming demo cinema events. Chromium verifies that choosing a featured screening focuses sign-in, opens the matching event after authentication without reloading the document, and respects the reduced-motion setting.
+
+The desktop layout check verifies that the sign-in form appears beside the ticket artwork in the opening viewport.
 
 The fresh-checkout smoke test installed dependencies with `npm ci`, created the SQLite file with `npm run admin:create` and started both servers. It created an event through the frontend proxy, registered a member, booked two tickets and verified that cancellation returned both seats.
 

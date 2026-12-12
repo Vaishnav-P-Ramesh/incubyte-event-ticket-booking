@@ -73,37 +73,34 @@ export function AuthScreen({ onLogin, expired }: { onLogin: (session: Session, s
       <main className="shell landing-shell">
         <section className="auth-layout" aria-labelledby="landing-heading">
           <div className="auth-intro">
-            <h1 id="landing-heading">Find your next <span>night out.</span></h1>
-            <p>Discover events and screenings, then book and manage your tickets in one place.</p>
-            <a className="button primary" href="#screenings">Browse screenings</a>
+            <h1 id="landing-heading">Find your next <span>live event.</span></h1>
+            <p>Book tickets for concerts, theatre, sports and more.</p>
+            <section className="auth-content" id="account" aria-labelledby="account-heading">
+              <h2 id="account-heading">{register ? 'Create your account' : 'Sign in'}</h2>
+              {selectedTitle && <p className="selected-screening">Continue to {selectedTitle}</p>}
+              <form className="field-stack" onSubmit={submit}>
+                <label>Email <input ref={emailField} name="email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required /></label>
+                <label>Password <input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} minLength={register ? 8 : 1} maxLength={128} value={password} onChange={event => setPassword(event.target.value)} required />
+                  {register && <span className="field-hint">Use at least eight characters.</span>}
+                </label>
+                {(error || expired && !notice) && <p role="alert" className="notice error">{error || 'Your session expired. Please sign in again.'}</p>}
+                {notice && <p role="status" className="notice">{notice}</p>}
+                <button type="submit" className="button primary" disabled={pending}>{pending ? 'Please wait…' : register ? 'Register' : 'Sign in'}</button>
+              </form>
+              <div className="auth-links">
+                <button className="text-button" type="button" disabled={pending} onClick={() => {
+                  setRegister(!register);
+                  setPassword('');
+                  setError('');
+                  setNotice('');
+                }}>{register ? 'Back to sign in' : 'Create an account'}</button>
+                <a className="text-button" href="#screenings">Browse screenings</a>
+              </div>
+            </section>
           </div>
           <TicketIllustration />
         </section>
         <FeaturedScreenings onPick={chooseScreening} />
-        <section className="landing-account" id="account" aria-labelledby="account-heading">
-          <div className="account-intro">
-            <p className="account-title">{selectedTitle || 'Your Eventline account'}</p>
-            <p>{selectedTitle ? 'Sign in to find this screening in the booking dashboard.' : 'Book seats, view your tickets and cancel eligible bookings.'}</p>
-          </div>
-          <div className="auth-content">
-            <h2 id="account-heading">{register ? 'Create your account' : 'Sign in'}</h2>
-            <form className="field-stack" onSubmit={submit}>
-              <label>Email <input ref={emailField} name="email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} required /></label>
-              <label>Password <input name="password" type="password" autoComplete={register ? 'new-password' : 'current-password'} minLength={register ? 8 : 1} maxLength={128} value={password} onChange={event => setPassword(event.target.value)} required />
-                {register && <span className="field-hint">Use at least eight characters.</span>}
-              </label>
-              {(error || expired && !notice) && <p role="alert" className="notice error">{error || 'Your session expired. Please sign in again.'}</p>}
-              {notice && <p role="status" className="notice">{notice}</p>}
-              <button type="submit" className="button primary" disabled={pending}>{pending ? 'Please wait…' : register ? 'Register' : 'Sign in'}</button>
-            </form>
-            <button className="text-button auth-switch" type="button" disabled={pending} onClick={() => {
-              setRegister(!register);
-              setPassword('');
-              setError('');
-              setNotice('');
-            }}>{register ? 'Back to sign in' : 'Create an account'}</button>
-          </div>
-        </section>
       </main>
     </>
   );
