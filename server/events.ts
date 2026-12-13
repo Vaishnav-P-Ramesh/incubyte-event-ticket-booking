@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { requireAdmin } from './auth.js';
 import { HttpError, validate } from './http.js';
 import { cinemaCategory, demoScreeningCodePrefix, upcomingScreeningCodePrefix } from '../shared/screenings.js';
+import { hiringCategory, hiringEventCode } from '../shared/hiring.js';
 
 type EventRow = {
   id: string;
@@ -66,6 +67,16 @@ export function featuredScreenings(db: DatabaseQuery, now: () => number): Reques
     `, now(), `${demoScreeningCodePrefix}*`, cinemaCategory.toLowerCase(),
     `${upcomingScreeningCodePrefix}*`, section === 'upcoming' ? 1 : 0);
     response.json(rows.map(eventResponse));
+  };
+}
+
+export function featuredHiring(db: DatabaseQuery, now: () => number): RequestHandler {
+  return async (_request, response) => {
+    const event = await db.first<EventRow>(`
+      SELECT ${fields} FROM events
+      WHERE code = ? AND lower(category) = ? AND deleted_at IS NULL AND starts_at > ?
+    `, hiringEventCode, hiringCategory.toLowerCase(), now());
+    response.set('Cache-Control', 'no-store').json(event ? eventResponse(event) : null);
   };
 }
 

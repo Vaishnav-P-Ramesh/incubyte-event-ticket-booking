@@ -1,6 +1,8 @@
 import type { FormEvent } from 'react';
 import { cost, showDate, type TicketEvent } from './api';
 import { MoviePoster, moviePoster } from './MoviePoster';
+import { IncubyteLogo } from './FeaturedHiring';
+import { hiringCategory, hiringEventCode, sampleRegistrations } from '../shared/hiring';
 
 export type EventAction = 'book' | 'edit' | 'addSeats' | 'delete';
 
@@ -54,16 +56,18 @@ export function EventCard({ event, now, admin, onAction }: {
   const started = Date.parse(event.startsAt) <= now;
   const soldOut = event.availableSeats === 0;
   const poster = moviePoster(event);
+  const hiring = event.code === hiringEventCode && event.category.toLowerCase() === hiringCategory.toLowerCase();
   return (
     <article className="event-card">
-      <div className={`event-cover tone-${categoryColor(event.category)}${poster ? ' event-cover-poster' : ''}`}>
-        {poster ? <MoviePoster poster={poster} /> : <span className="cover-pattern" aria-hidden="true" />}
+      <div className={`event-cover tone-${categoryColor(event.category)}${poster ? ' event-cover-poster' : ''}${hiring ? ' hiring-cover' : ''}`}>
+        {hiring ? <IncubyteLogo /> : poster ? <MoviePoster poster={poster} /> : <span className="cover-pattern" aria-hidden="true" />}
         <span className="category">{event.category}</span>
       </div>
       <div className="card-body">
         <time className="card-date" dateTime={event.startsAt}>{showDate(event.startsAt)}</time>
         <h3>{event.name}</h3>
         <p className="text-muted break-words">{event.venue}</p>
+        {hiring && <p className="seat-count">Demo event · {sampleRegistrations} sample registrations</p>}
         <div className="card-footer">
           <div><p className="price">{cost(event.price)}</p><p className="seat-count">{started ? 'Event started' : soldOut ? 'No seats left' : `${event.availableSeats.toLocaleString('en-IN')} ${event.availableSeats === 1 ? 'seat' : 'seats'} left`}</p></div>
           <button type="button" className="button primary book-button" disabled={started || soldOut}

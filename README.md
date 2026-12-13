@@ -50,6 +50,8 @@ vercel env run -e production -- node --import tsx server/create-admin.ts --hoste
 
 ![Eventline landing page with the ticket illustration and featured screenings](docs/screenshots/sign-in.png)
 
+![Incubyte Hiring feature showing registrations and available seats](docs/screenshots/incubyte-hiring.png)
+
 ![Upcoming events dashboard with filters and three event cards](docs/screenshots/events.png)
 
 ![Booking history with a confirmed ticket booking and cancellation action](docs/screenshots/bookings.png)
@@ -60,13 +62,14 @@ vercel env run -e production -- node --import tsx server/create-admin.ts --hoste
 
 ## API
 
-All event and booking routes require an `Authorization: Bearer <token>` header. Use the token returned by sign-in. Dates in API responses are ISO 8601 UTC timestamps. The UI formats dates in the browser’s time zone and shows prices in INR.
+Routes marked Signed in, Admin or Booking owner require the `Authorization: Bearer <token>` header returned by sign-in. Dates in API responses are ISO 8601 UTC timestamps. The UI formats dates in the browser’s time zone and shows prices in INR.
 
 | Method and path | Access | Request |
 | --- | --- | --- |
 | `POST /api/auth/register` | Public | `email`, `password` |
 | `POST /api/auth/login` | Public | `email`, `password` |
 | `GET /api/featured-screenings` | Public | Up to six movies in the listed lineup. Use `?section=upcoming` for the upcoming lineup. |
+| `GET /api/featured-hiring` | Public | The upcoming featured hiring event with its current seat count, or `null` |
 | `GET /api/events` | Signed in | Upcoming events ordered by start time |
 | `GET /api/events/search` | Signed in | `name`, `venue`, `category`, `dateFrom`, `dateTo`, `minPrice`, `maxPrice` |
 | `POST /api/events` | Admin | `code`, `name`, `venue`, `category`, `startsAt`, `price`, `availableSeats` |
@@ -87,6 +90,12 @@ Set `ADMIN_EMAIL` and `ADMIN_PASSWORD`, start the backend, then run `npm run see
 Film titles and posters come from [District’s movie listings](https://www.district.in/movies/). Eventline’s demo schedules, venues, prices and reservations are fictional.
 
 Choose a screening, select numbered seats, review the total and confirm in the same page. Confirmed reservations store the selected seats in My bookings. Cancelling releases those seats, and earlier quantity-only bookings still count against capacity. Demo screenings above 200 seats use quantity-based booking.
+
+## Demo hiring event
+
+The [Incubyte Hiring feature](https://incubyte-event-ticket-booking-pi.vercel.app/#hiring) is an Eventline demo. It displays 2,000 sample registrations and starts with 10 bookable seats. The card uses the white wordmark from [Incubyte’s website](https://incubyte.co/).
+
+To preview it locally, sign in as an admin and add an event named `Incubyte Hiring` with code `DEMO-HIRING-INCUBYTE`, category `Hiring`, venue `Online`, a future start date, price `0`, and `10` seats.
 
 ## Booking and inventory
 

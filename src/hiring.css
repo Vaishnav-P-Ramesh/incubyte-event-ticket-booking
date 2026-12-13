@@ -1,0 +1,55 @@
+.hiring-feature {
+  --hiring-gold: #f0d8a4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .77fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 76px);
+  margin-block: 24px clamp(42px, 7vw, 88px);
+  padding: clamp(26px, 5.3vw, 76px);
+  scroll-margin-top: 20px;
+  border: 1px solid #3d375b;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 90% 0%, #36305a 0%, transparent 68%),
+    linear-gradient(125deg, #10101e, #1d1836);
+  color: #fcf8f1;
+  box-shadow: 0 20px 46px #20153b26;
+}
+
+.incubyte-logo { display: block; width: 132px; height: auto; }
+.hiring-kicker { margin: 32px 0 8px; color: var(--hiring-gold); font-size: .73rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.hiring-intro h2 { margin: 0; font-family: "Instrument Serif", Georgia, serif; font-size: clamp(3rem, 6.5vw, 6.2rem); line-height: .95; font-weight: 400; letter-spacing: -.025em; }
+.hiring-intro h2 + p { margin: 16px 0 0; color: #d9d3e4; }
+.hiring-details { display: flex; flex-wrap: wrap; gap: 7px 19px; margin: 24px 0 0; padding: 0; list-style: none; font-size: .82rem; color: #e0d8e9; }
+.hiring-details li { display: flex; align-items: center; gap: 7px; }
+.hiring-details li::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--hiring-gold); }
+
+.hiring-pass {
+  min-width: 0;
+  padding: clamp(15px, 2.5vw, 30px);
+  border: 1px solid #f0d8a45c;
+  border-radius: 16px;
+  background: linear-gradient(150deg, #f5e4fd12, #1b18315c);
+}
+
+.hiring-stats { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 20px; padding-bottom: 16px; border-bottom: 1px dashed #f0d8a45c; }
+.hiring-stats > div { display: flex; flex-direction: column-reverse; gap: 4px; min-width: 0; }
+.hiring-stats > div + div { border-left: 1px solid #f0d8a43d; padding-left: clamp(10px, 2vw, 24px); }
+.hiring-stats dt { font-size: .76rem; color: #e0d8e9; }
+.hiring-stats dd { margin: 0; color: var(--hiring-gold); font-family: "Instrument Serif", Georgia, serif; font-size: clamp(2.7rem, 5vw, 4.8rem); line-height: 1; }
+.button.hiring-register { width: 100%; justify-content: space-between; gap: 10px; background: var(--hiring-gold); border-color: var(--hiring-gold); color: #231933; font-weight: 700; }
+.button.hiring-register:hover:not(:disabled) { background: #ffeac1; border-color: #ffeac1; }
+.button.hiring-register:focus-visible { outline-color: var(--hiring-gold); }
+.hiring-disclosure { margin: 10px 0 0; color: #d9d3e4; font-size: .75rem; }
+
+.event-cover.hiring-cover { display: flex; align-items: center; justify-content: center; background: linear-gradient(130deg, #10101e, #373056); }
+.hiring-cover .category { position: absolute; top: 10px; left: 10px; }
+
+@media (max-width: 680px) {
+  .hiring-feature { grid-template-columns: minmax(0, 1fr); }
+  .hiring-kicker { margin-top: 22px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hiring-register span { transition: transform 180ms ease; }
+  .hiring-register:is(:hover, :focus-visible) span { transform: translate(2px, -2px); }
+}

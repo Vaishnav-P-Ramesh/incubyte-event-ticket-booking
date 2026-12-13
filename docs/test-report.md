@@ -5,10 +5,10 @@ Verified on Windows with Node.js 24.21.0, Vitest 4.1.12 and Chromium through Pla
 | Check | Command | Result |
 | --- | --- | --- |
 | Authentication API | `npm test` | 6 passed |
-| Events API and public screenings | `npm test` | 11 passed |
+| Events API and public features | `npm test` | 12 passed |
 | Bookings API and numbered seating | `npm test` | 12 passed |
 | Database transaction isolation | `npm test` | 1 passed |
-| Chromium workflows | `npm run test:e2e` | 5 passed |
+| Chromium workflows | `npm run test:e2e` | 6 passed |
 | TypeScript and Vite production build | `npm run build` | Passed |
 | Fresh-checkout setup | README install, admin provisioning and both local servers | Passed |
 | Hosted preview and redeployment | Vercel and Turso integration smoke tests | Passed |
@@ -19,10 +19,10 @@ Coverage from `npm run test:coverage` includes the server entry points.
 
 | Metric | Coverage |
 | --- | ---: |
-| Statements | 79.33% (261/329) |
-| Branches | 61.36% (81/132) |
-| Functions | 83.52% (71/85) |
-| Lines | 80.48% (231/287) |
+| Statements | 79.57% (265/333) |
+| Branches | 61.94% (83/134) |
+| Functions | 83.90% (73/87) |
+| Lines | 80.75% (235/291) |
 
 The API tests cover the credential and role checks, duplicate event codes, all search filter fields, validation errors, and the exact start-time boundary. Booking checks exercise two database connections competing for the last seat, recorded prices after an event edit, insufficient inventory, booking isolation, and cancellation restoring seats once. The transaction isolation test verifies that a failed transaction cannot roll back another request's write. Local coverage includes the hosted database adapter, API process launcher, and admin CLI entry point, which the local HTTP tests do not exercise.
 
@@ -31,6 +31,8 @@ The Chromium tests cover registration, sign-in, search, booking, cancellation, e
 The screening checks verify that the landing page lists only upcoming demo cinema events. Chromium verifies that choosing a featured screening focuses sign-in, opens the matching event after authentication without reloading the document, and respects the reduced-motion setting.
 
 The movie-lineup checks verify that listed and upcoming movies are separated, and that Upcoming movies appears below Listed movies on the landing page.
+
+The hiring checks verify that only the featured upcoming event is public and that booking a seat changes the published availability. Chromium verifies the mobile deep link, official wordmark, sample count and sign-in handoff to the booking dialog.
 
 The desktop layout check verifies that the sign-in form appears beside the ticket artwork in the opening viewport.
 

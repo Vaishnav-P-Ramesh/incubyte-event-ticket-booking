@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { message, request, type Session, type TicketEvent } from './api';
 import { FeaturedScreenings } from './FeaturedScreenings';
+import { FeaturedHiring } from './FeaturedHiring';
 
 export function Brand() {
   return <span className="brand"><span className="brand-mark" aria-hidden="true" />Eventline</span>;
@@ -33,7 +34,7 @@ export function AuthScreen({ onLogin, expired }: { onLogin: (session: Session, s
   const [selectedTitle, setSelectedTitle] = useState('');
   const emailField = useRef<HTMLInputElement>(null);
 
-  function chooseScreening(event: TicketEvent) {
+  function chooseEvent(event: TicketEvent) {
     setSelectedTitle(event.name);
     emailField.current?.focus();
   }
@@ -100,8 +101,9 @@ export function AuthScreen({ onLogin, expired }: { onLogin: (session: Session, s
           </div>
           <TicketIllustration />
         </section>
-        <FeaturedScreenings section="listed" onPick={chooseScreening} />
-        <FeaturedScreenings section="upcoming" onPick={chooseScreening} />
+        <FeaturedHiring onPick={chooseEvent} />
+        <FeaturedScreenings section="listed" onPick={chooseEvent} />
+        <FeaturedScreenings section="upcoming" onPick={chooseEvent} />
       </main>
     </>
   );
