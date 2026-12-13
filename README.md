@@ -103,6 +103,8 @@ On the Events dashboard, **Book now** opens the illustrated table. Booked places
 
 Run `npm run seed:district` with the same admin settings as the screening seed to add the curated live catalogue. The script skips past dates and preserves existing bookings and seat counts. In the dashboard, each card links to its original District listing. Eventline bookings for those cards are demos.
 
+The event cards display the cover art, posters and gallery photos from their linked District listings.
+
 ## Booking and inventory
 
 SQLite enforces unique event codes. Codes are normalized to uppercase and stay reserved after an event is removed. Deletion closes sales and keeps the event details available to existing ticket holders through their history. An eligible existing booking can still be cancelled before its start time.

@@ -8,7 +8,7 @@ Verified on Windows with Node.js 24.21.0, Vitest 4.1.12 and Chromium through Pla
 | Events API and public features | `npm test` | 12 passed |
 | Bookings API and numbered seating | `npm test` | 13 passed |
 | Database transaction isolation | `npm test` | 1 passed |
-| Chromium workflows | `npm run test:e2e` | 7 passed |
+| Chromium workflows | `npm run test:e2e` | 8 passed |
 | TypeScript and Vite production build | `npm run build` | Passed |
 | Fresh-checkout setup | README install, admin provisioning and both local servers | Passed |
 | Hosted preview and redeployment | Vercel and Turso integration smoke tests | Passed |
@@ -35,6 +35,8 @@ The movie-lineup checks verify that listed and upcoming movies are separated, an
 The hiring checks verify that only the featured upcoming event is public and that booking a seat changes the published availability. The table supports ten seats, rejects competing reservations for the same seat, and releases a cancelled seat. Chromium verifies the featured dashboard placement, mobile deep link, official wordmark, sample count, booked-seat styling and seat labels in booking history.
 
 The theme checks cover the system default, saved overrides after a reload and sign-in, mobile layout, admin dialog surfaces, and selected cinema seats.
+
+The District artwork check verifies that all eight event covers load, that the covers are distinct, and that the image controls move between artwork on the same card.
 
 The desktop layout check verifies that the sign-in form appears beside the ticket artwork in the opening viewport.
 

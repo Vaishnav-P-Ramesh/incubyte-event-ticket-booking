@@ -4,6 +4,8 @@ import { MoviePoster, moviePoster } from './MoviePoster';
 import { IncubyteLogo } from './FeaturedHiring';
 import { hiringCategory, hiringEventCode, sampleRegistrations } from '../shared/hiring';
 import { districtListing } from '../shared/district-events';
+import { DistrictGallery } from './DistrictGallery';
+import { districtMedia } from './districtMedia';
 
 export type EventAction = 'book' | 'edit' | 'addSeats' | 'delete';
 
@@ -61,12 +63,15 @@ export function EventCard({ event, now, admin, onAction }: {
   const soldOut = event.availableSeats === 0;
   const poster = moviePoster(event);
   const district = districtListing(event.code);
+  const hasGallery = Boolean(district && districtMedia[event.code]?.length);
   const hiring = event.code === hiringEventCode && event.category.toLowerCase() === hiringCategory.toLowerCase();
   return (
     <article className="event-card">
-      <div className={`event-cover tone-${categoryColor(event.category)}${poster ? ' event-cover-poster' : ''}${hiring ? ' hiring-cover' : ''}`}>
-        {hiring ? <IncubyteLogo /> : poster ? <MoviePoster poster={poster} /> : <span className="cover-pattern" aria-hidden="true" />}
-        <span className="category">{event.category}</span>
+      <div className={`event-cover tone-${categoryColor(event.category)}${poster ? ' event-cover-poster' : ''}${hiring ? ' hiring-cover' : ''}${hasGallery ? ' event-cover-district' : ''}`}>
+        {hasGallery ? <DistrictGallery code={event.code} title={event.name} category={event.category} /> : <>
+          {hiring ? <IncubyteLogo /> : poster ? <MoviePoster poster={poster} /> : <span className="cover-pattern" aria-hidden="true" />}
+          <span className="category">{event.category}</span>
+        </>}
       </div>
       <div className="card-body">
         <time className="card-date" dateTime={event.startsAt}>{showDate(event.startsAt)}</time>
