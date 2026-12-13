@@ -28,6 +28,24 @@ afterEach(async () => { await api.close(); });
 const create = (overrides = {}) => api.request('/api/events', 'POST', { ...sample, ...overrides }, adminToken);
 const list = () => api.request('/api/events', 'GET', undefined, memberToken);
 
+test('only the featured hiring event is public and its seats reflect bookings', async () => {
+  const path = '/api/featured-hiring';
+  await create({ code: 'OTHER-HIRING', category: 'Hiring' });
+  expect(await api.request(path)).toMatchObject({ status: 200, body: null });
+
+  const hiring = await create({
+    code: 'DEMO-HIRING-INCUBYTE', name: 'Incubyte Hiring', category: 'Hiring', price: 0, availableSeats: 10,
+  });
+  expect(await api.request(path)).toMatchObject({ status: 200, body: hiring.body });
+  const booking = await api.request(`/api/events/${hiring.body.id}/book`, 'POST', { tickets: 1 }, memberToken);
+  expect(booking.status).toBe(201);
+  expect((await api.request(path)).body.availableSeats).toBe(9);
+
+  const edit = await api.request(`/api/events/${hiring.body.id}`, 'PUT', { ...hiring.body, startsAt: '2035-06-01T12:00:00Z' }, adminToken);
+  expect(edit.status).toBe(200);
+  expect((await api.request(path)).body).toBeNull();
+});
+
 test('the public screening preview includes only upcoming demo cinema events', async () => {
   const cinema = { category: 'Cinema' };
   const later = await create({ ...cinema, code: 'DEMO-MOVIE-LATER', name: 'Later demo' });

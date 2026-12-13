@@ -93,6 +93,44 @@ test('featured screenings lead to the matching booking view on the same page', a
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(navigationStart);
 });
 
+test('the Incubyte feature shows sample registrations and leads to booking', async ({ page }) => {
+  const login = await page.request.post('/api/auth/login', { data: admin });
+  expect(login.ok()).toBeTruthy();
+  const { token } = await login.json();
+  const created = await page.request.post('/api/events', {
+    headers: { Authorization: `Bearer ${token}` },
+    data: {
+      code: 'DEMO-HIRING-INCUBYTE', name: 'Incubyte Hiring', venue: 'Online', category: 'Hiring',
+      startsAt: new Date(Date.now() + 7 * 86_400_000).toISOString(), price: 0, availableSeats: 10,
+    },
+  });
+  expect(created.status()).toBe(201);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#hiring');
+  const feature = page.getByRole('region', { name: 'Incubyte Hiring' });
+  await expect(feature.getByRole('heading', { name: 'Incubyte Hiring' })).toBeInViewport();
+  await expect(feature.getByText('2,000', { exact: true })).toBeVisible();
+  await expect(feature.getByText('10', { exact: true })).toBeVisible();
+  await expect(feature.getByText('Sample registrations', { exact: true })).toBeVisible();
+  const logo = feature.getByRole('img', { name: 'Incubyte logo' });
+  await expect.poll(() => logo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  if (capture) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await feature.screenshot({ path: 'docs/screenshots/incubyte-hiring.png', animations: 'disabled' });
+  }
+  await feature.getByRole('button', { name: 'Sign in to register' }).click();
+  await expect(page.getByLabel('Email')).toBeFocused();
+  await page.getByLabel('Email').fill(admin.email);
+  await page.getByLabel('Password').fill(admin.password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByLabel('Event name')).toHaveValue('Incubyte Hiring');
+  await page.getByRole('button', { name: 'Book Incubyte Hiring' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+});
+
 test('the signed-out header takes mobile users straight to the sign-in form', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
