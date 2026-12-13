@@ -71,8 +71,15 @@ test('featured screenings lead to the matching booking view on the same page', a
   await expect(card.getByText('Demo screening', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: `Book ${film}` }).click();
   const cinema = page.getByRole('dialog');
-  await cinema.getByRole('button', { name: 'Seat A2' }).click();
-  await cinema.getByRole('button', { name: 'Seat A3' }).click();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const firstSeat = cinema.getByRole('button', { name: 'Seat A2' });
+  await firstSeat.click();
+  await expect(firstSeat).toHaveCSS('animation-name', 'seat-confirm');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const secondSeat = cinema.getByRole('button', { name: 'Seat A3' });
+  await secondSeat.click();
+  await expect(secondSeat).toHaveAttribute('aria-pressed', 'true');
+  await expect(secondSeat).toHaveCSS('animation-name', 'none');
   if (capture) await cinema.screenshot({ path: 'docs/screenshots/cinema-seats.png', animations: 'disabled' });
   await cinema.getByRole('button', { name: 'Review booking' }).click();
   await expect(cinema.getByText('A2, A3', { exact: true })).toBeVisible();
