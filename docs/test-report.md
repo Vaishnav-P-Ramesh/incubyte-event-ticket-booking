@@ -1,6 +1,6 @@
 # Test report
 
-Verified on Windows with Node.js 24.21.0, Vitest 4.1.12 and Chromium through Playwright.
+The test suites and production build were rerun on December 13, 2026 on Windows with Node.js 24.21.0, Vitest 4.1.12 and Chromium through Playwright. The suites passed 32 API and database tests and 8 browser tests.
 
 | Check | Command | Result |
 | --- | --- | --- |

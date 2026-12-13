@@ -52,11 +52,13 @@ vercel env run -e production -- node --import tsx server/create-admin.ts --hoste
 
 ![Incubyte Hiring feature showing registrations and available seats](docs/screenshots/incubyte-hiring.png)
 
-![Upcoming events dashboard with filters and three event cards](docs/screenshots/events.png)
+![Events dashboard with Incubyte Hiring, the Filters button, and District event cards](docs/screenshots/events.png)
 
 ![Booking history with a confirmed ticket booking and cancellation action](docs/screenshots/bookings.png)
 
 ![Cinema seating plan with two seats selected before booking review](docs/screenshots/cinema-seats.png)
+
+![Incubyte Hiring seating table in dark mode](docs/screenshots/hiring-seats.png)
 
 [Mobile landing and sign-in](docs/screenshots/mobile-sign-in.png) · [Mobile events dashboard](docs/screenshots/mobile-events.png)
 
@@ -123,7 +125,16 @@ npm run build
 
 The API tests use real HTTP requests and temporary on-disk SQLite databases. The browser tests run against a temporary API and the React frontend. The [test report](docs/test-report.md) records the checks and coverage.
 
-Git history records the failing tests before the corresponding implementation for authentication, event management, bookings and the browser workflows. The date-filter refactor followed a green run and was verified against the same tests.
+Git history records the failing tests before each core implementation. The date-filter refactor followed a green run and was verified against the same tests.
+
+| Workflow | Red | Green |
+| --- | --- | --- |
+| Authentication and admin provisioning | [26a5722](https://github.com/Vaishnav-P-Ramesh/incubyte-event-ticket-booking/commit/26a5722) | [c1291f0](https://github.com/Vaishnav-P-Ramesh/incubyte-event-ticket-booking/commit/c1291f0) |
+| Event management and search | [597cf9b](https://github.com/Vaishnav-P-Ramesh/incubyte-event-ticket-booking/commit/597cf9b) | [ce7d9c0](https://github.com/Vaishnav-P-Ramesh/incubyte-event-ticket-booking/commit/ce7d9c0) |
+| Booking, inventory, and cancellation | [7156610](https://github.com/Vaishnav-P-Ramesh/incubyte-event-ticket-booking/commit/7156610) | [a9bae42](https://github.com/Vaishnav-P-Ramesh/incubyte-event-ticket-booking/commit/a9bae42) |
+| Member and admin browser workflows | [002fdef](https://github.com/Vaishnav-P-Ramesh/incubyte-event-ticket-booking/commit/002fdef) | [5aa0698](https://github.com/Vaishnav-P-Ramesh/incubyte-event-ticket-booking/commit/5aa0698) |
+
+[Date-filter refactor](https://github.com/Vaishnav-P-Ramesh/incubyte-event-ticket-booking/commit/3b2455e)
 
 ## My AI Usage
 
@@ -136,6 +147,8 @@ For the optional live deployment, I used Codex to adapt the existing API for Ver
 For the visual refresh, I supplied Tessel as a reference. Codex adapted its typography, grid lines and cobalt accents to Eventline and built an original ticket illustration in CSS.
 
 I supplied District as the source for demo movie titles. Codex added the public screening preview, carried the selected title into the authenticated dashboard, and tested the single-page flow and reduced-motion behavior.
+
+For later updates, I supplied the hiring-table reference and asked for dark mode, live-event artwork, collapsible filters and motion. Codex connected the hiring seat map to the existing reservation and cancellation transactions, added District images and source links, and used browser tests to confirm the new interactions.
 
 AI sped up the work across the backend, frontend, and browser tests. The failing tests were important for checking that the resulting behavior came from the intended implementation. In particular, the two-connection final-seat test and the cancellation boundary tests turned the inventory advice into observable checks. The build and browser runs also caught issues in the test fixture and sign-in flow that needed corrections.
 
