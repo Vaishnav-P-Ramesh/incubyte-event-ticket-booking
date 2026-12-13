@@ -84,7 +84,8 @@ dialog.hiring-dialog { width: min(calc(100% - 24px), 850px); }
 }
 .hiring-seat-grid .cinema-seat:hover:enabled { border-color: #ffe6a7; color: #fff; }
 .hiring-seat-grid .cinema-seat:focus-visible { outline: 2px solid #ffdf98; outline-offset: 2px; }
-.hiring-seat-grid .cinema-seat[aria-pressed="true"] { background: #f4d99c; border-color: #fff2d3; color: #291e34; }
+.hiring-seat-grid .cinema-seat[aria-pressed="true"],
+.hiring-seat-grid .cinema-seat[aria-pressed="true"]:hover { background: #f4d99c; border-color: #fff2d3; color: #291e34; }
 .hiring-seat-grid .cinema-seat:disabled { background: var(--booked-seat); color: #fff; border-color: #ffdce0; border-style: solid; }
 .hiring-auditorium .cinema-legend span:nth-child(1)::before { background: #231e34; border-color: #e9daaf; }
 .hiring-auditorium .cinema-legend span:nth-child(2)::before { background: #f4d99c; border-color: #90805a; }

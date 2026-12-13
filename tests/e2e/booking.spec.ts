@@ -139,7 +139,9 @@ test('the Incubyte feature shows sample registrations and leads to booking', asy
   const dialog = page.getByRole('dialog');
   const table = dialog.getByRole('group', { name: 'Hiring seat map' });
   await expect(table.getByRole('button')).toHaveCount(10);
-  await table.getByRole('button', { name: 'Seat B5', exact: true }).click();
+  const seat = table.getByRole('button', { name: 'Seat B5', exact: true });
+  await seat.click();
+  await expect(seat).toHaveCSS('background-color', 'rgb(244, 217, 156)');
   await dialog.getByRole('button', { name: 'Review booking' }).click();
   await expect(dialog.getByText('B5', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Confirm booking' }).click();
