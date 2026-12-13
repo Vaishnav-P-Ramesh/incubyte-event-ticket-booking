@@ -4,6 +4,7 @@ import { ApiError, message, request, type Booking, type Session, type SessionReq
 import { AuthScreen, Brand } from './AuthScreen';
 import { BookingList } from './Bookings';
 import { EventCard, SearchEvents } from './Events';
+import { ThemeToggle } from './ThemeToggle';
 import { isUpcomingScreening } from '../shared/screenings';
 
 const sessionKey = 'eventline-session';
@@ -127,14 +128,17 @@ export function App() {
             <a href="#events" aria-current={showingEvents ? 'page' : undefined}>Events</a>
             <a href="#bookings" aria-current={!showingEvents ? 'page' : undefined}>My bookings</a>
           </nav>
-          <button className="button secondary sign-out" onClick={() => {
-            changeStorage(null);
-            setSession(null);
-            setQuery('');
-            setNotice('');
-            setAction(null);
-            window.location.hash = '#events';
-          }}>Sign out</button>
+          <div className="header-actions">
+            <ThemeToggle />
+            <button className="button secondary sign-out" onClick={() => {
+              changeStorage(null);
+              setSession(null);
+              setQuery('');
+              setNotice('');
+              setAction(null);
+              window.location.hash = '#events';
+            }}>Sign out</button>
+          </div>
         </div>
       </header>
       <main id="main-content" className="shell page" tabIndex={-1}>

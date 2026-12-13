@@ -8,7 +8,7 @@ Verified on Windows with Node.js 24.21.0, Vitest 4.1.12 and Chromium through Pla
 | Events API and public features | `npm test` | 12 passed |
 | Bookings API and numbered seating | `npm test` | 12 passed |
 | Database transaction isolation | `npm test` | 1 passed |
-| Chromium workflows | `npm run test:e2e` | 6 passed |
+| Chromium workflows | `npm run test:e2e` | 7 passed |
 | TypeScript and Vite production build | `npm run build` | Passed |
 | Fresh-checkout setup | README install, admin provisioning and both local servers | Passed |
 | Hosted preview and redeployment | Vercel and Turso integration smoke tests | Passed |
@@ -33,6 +33,8 @@ The screening checks verify that the landing page lists only upcoming demo cinem
 The movie-lineup checks verify that listed and upcoming movies are separated, and that Upcoming movies appears below Listed movies on the landing page.
 
 The hiring checks verify that only the featured upcoming event is public and that booking a seat changes the published availability. Chromium verifies the mobile deep link, official wordmark, sample count and sign-in handoff to the booking dialog.
+
+The theme checks cover the system default, saved overrides after a reload and sign-in, mobile layout, admin dialog surfaces, and selected cinema seats.
 
 The desktop layout check verifies that the sign-in form appears beside the ticket artwork in the opening viewport.
 

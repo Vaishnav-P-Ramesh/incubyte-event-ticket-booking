@@ -81,6 +81,10 @@ test('featured screenings lead to the matching booking view on the same page', a
   await expect(secondSeat).toHaveAttribute('aria-pressed', 'true');
   await expect(secondSeat).toHaveCSS('animation-name', 'none');
   if (capture) await cinema.screenshot({ path: 'docs/screenshots/cinema-seats.png', animations: 'disabled' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(cinema).toHaveCSS('background-color', 'rgb(27, 29, 42)');
+  await expect(secondSeat).toHaveCSS('background-color', 'rgb(165, 173, 255)');
+  await expect(secondSeat).toHaveCSS('color', 'rgb(23, 26, 69)');
   await cinema.getByRole('button', { name: 'Review booking' }).click();
   await expect(cinema.getByText('A2, A3', { exact: true })).toBeVisible();
   await cinema.getByRole('button', { name: 'Confirm booking' }).click();

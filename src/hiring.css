@@ -37,6 +37,7 @@
 .hiring-stats dt { font-size: .76rem; color: #e0d8e9; }
 .hiring-stats dd { margin: 0; color: var(--hiring-gold); font-family: "Instrument Serif", Georgia, serif; font-size: clamp(2.7rem, 5vw, 4.8rem); line-height: 1; }
 .button.hiring-register { width: 100%; justify-content: space-between; gap: 10px; background: var(--hiring-gold); border-color: var(--hiring-gold); color: #231933; font-weight: 700; }
+.button.hiring-register:disabled { background: #403851; border-color: #857793; color: #f0e4f5; }
 .button.hiring-register:hover:not(:disabled) { background: #ffeac1; border-color: #ffeac1; }
 .button.hiring-register:focus-visible { outline-color: var(--hiring-gold); }
 .hiring-disclosure { margin: 10px 0 0; color: #d9d3e4; font-size: .75rem; }

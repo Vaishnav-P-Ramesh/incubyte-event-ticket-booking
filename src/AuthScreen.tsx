@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { message, request, type Session, type TicketEvent } from './api';
 import { FeaturedScreenings } from './FeaturedScreenings';
 import { FeaturedHiring } from './FeaturedHiring';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Brand() {
   return <span className="brand"><span className="brand-mark" aria-hidden="true" />Eventline</span>;
@@ -65,10 +66,13 @@ export function AuthScreen({ onLogin, expired }: { onLogin: (session: Session, s
       <header className="site-header">
         <div className="shell header-inner">
           <Brand />
-          <a className="button secondary account-link" href="#account" onClick={event => {
-            event.preventDefault();
-            emailField.current?.focus();
-          }}>{register ? 'Register' : 'Sign in'}</a>
+          <div className="header-actions">
+            <ThemeToggle />
+            <a className="button secondary account-link" href="#account" onClick={event => {
+              event.preventDefault();
+              emailField.current?.focus();
+            }}>{register ? 'Register' : 'Sign in'}</a>
+          </div>
         </div>
       </header>
       <main className="shell landing-shell">
