@@ -151,6 +151,9 @@ test('the Incubyte feature shows sample registrations and leads to booking', asy
   const booked = table.getByRole('button', { name: 'Seat B5, booked' });
   await expect(booked).toBeDisabled();
   await expect(booked).toHaveCSS('background-color', 'rgb(156, 38, 55)');
+  await expect(booked).toHaveCSS('animation-name', 'none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(booked).toHaveCSS('animation-name', 'hiring-seat-booked');
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(feature.getByText('9', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'My bookings' }).click();
@@ -215,6 +218,9 @@ test('every District event shows its own cover and can show more images', async 
   await anime.getByRole('button', { name: 'Next image' }).click();
   const poster = anime.getByRole('img', { name: 'Anime India Bangalore poster' });
   await expect.poll(() => poster.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(poster).toHaveCSS('animation-name', 'gallery-image-in');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(poster).toHaveCSS('animation-name', 'none');
   await anime.getByRole('button', { name: 'Previous image' }).click();
   await expect(anime.getByRole('img', { name: 'Anime India Bangalore cover' })).toBeVisible();
 });
@@ -273,6 +279,7 @@ test('an admin creates an event and a member searches, books and cancels tickets
   await expect(page.getByLabel('Event name')).toBeHidden();
   await filters.click();
   await expect(filters).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('form', { name: 'Find events' })).toHaveCSS('animation-name', 'filter-reveal');
   await page.getByLabel('Event name').fill('strings');
   await page.getByRole('button', { name: 'Search events' }).click();
   await expect(filters).toHaveAttribute('aria-expanded', 'false');
