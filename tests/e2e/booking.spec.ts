@@ -19,13 +19,14 @@ test('desktop shows the sign-in form beside the ticket artwork', async ({ page }
 
 test('featured screenings lead to the matching booking view on the same page', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  const film = 'The Final Piece';
   const login = await page.request.post('/api/auth/login', { data: admin });
   expect(login.ok()).toBeTruthy();
   const { token } = await login.json();
   const event = await page.request.post('/api/events', {
     headers: { Authorization: `Bearer ${token}` },
     data: {
-      code: 'DEMO-MOVIE-PREVIEW', name: 'A Screen in the Dark', venue: 'Eventline Demo Cinema', category: 'Cinema',
+      code: 'DEMO-MOVIE-FINAL-PIECE', name: film, venue: 'Eventline Demo Cinema', category: 'Cinema',
       startsAt: new Date(Date.now() + 6 * 24 * 60 * 60 * 1_000).toISOString(), price: 190, availableSeats: 12,
     },
   });
@@ -35,16 +36,24 @@ test('featured screenings lead to the matching booking view on the same page', a
   const navigationStart = await page.evaluate(() => performance.timeOrigin);
   const featured = page.getByRole('region', { name: 'Featured screenings' });
   await page.getByRole('link', { name: 'Browse screenings', exact: true }).click();
-  await expect(featured.getByRole('heading', { name: 'A Screen in the Dark' })).toBeVisible();
+  await expect(featured.getByRole('heading', { name: film })).toBeVisible();
+  const poster = featured.getByRole('img', { name: `${film} poster` });
+  await expect(poster).toBeVisible({ timeout: 3500 });
+  await poster.scrollIntoViewIfNeeded();
+  await expect.poll(() => poster.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await expect(featured.getByRole('article').first()).toHaveCSS('animation-name', 'none');
-  await featured.getByRole('button', { name: 'Sign in to book A Screen in the Dark' }).click();
+  await featured.getByRole('button', { name: `Sign in to book ${film}` }).click();
   await expect(page.getByLabel('Email')).toBeFocused();
   await page.getByLabel('Email').fill(admin.email);
   await page.getByLabel('Password').fill(admin.password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Search results' })).toBeVisible();
-  await expect(page.getByLabel('Event name')).toHaveValue('A Screen in the Dark');
-  await page.getByRole('button', { name: 'Book A Screen in the Dark' }).click();
+  await expect(page.getByLabel('Event name')).toHaveValue(film);
+  const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: film }) });
+  await expect(card.getByRole('img', { name: `${film} poster` })).toBeVisible();
+  await expect(card.getByText('Cinema', { exact: true })).toBeVisible();
+  await expect(card.getByText('Demo screening', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: `Book ${film}` }).click();
   const cinema = page.getByRole('dialog');
   await cinema.getByRole('button', { name: 'Seat A2' }).click();
   await cinema.getByRole('button', { name: 'Seat A3' }).click();
