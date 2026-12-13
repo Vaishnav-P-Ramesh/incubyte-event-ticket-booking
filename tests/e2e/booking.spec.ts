@@ -80,6 +80,9 @@ test('featured screenings lead to the matching booking view on the same page', a
   await expect(cinema).toBeHidden();
   await page.getByRole('link', { name: 'My bookings' }).click();
   await expect(page.getByText('Seats A2, A3')).toBeVisible();
+  await page.getByRole('link', { name: 'Events', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Listed events' }).getByRole('heading', { name: film })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Upcoming movies' }).getByRole('heading', { name: upcomingFilm })).toBeVisible();
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(navigationStart);
 });
 

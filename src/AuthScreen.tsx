@@ -100,7 +100,8 @@ export function AuthScreen({ onLogin, expired }: { onLogin: (session: Session, s
           </div>
           <TicketIllustration />
         </section>
-        <FeaturedScreenings onPick={chooseScreening} />
+        <FeaturedScreenings section="listed" onPick={chooseScreening} />
+        <FeaturedScreenings section="upcoming" onPick={chooseScreening} />
       </main>
     </>
   );

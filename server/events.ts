@@ -4,7 +4,7 @@ import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
 import { requireAdmin } from './auth.js';
 import { HttpError, validate } from './http.js';
-import { cinemaCategory, demoScreeningCodePrefix } from '../shared/screenings.js';
+import { cinemaCategory, demoScreeningCodePrefix, upcomingScreeningCodePrefix } from '../shared/screenings.js';
 
 type EventRow = {
   id: string;
@@ -56,12 +56,15 @@ function eventResponse(event: EventRow) {
 }
 
 export function featuredScreenings(db: DatabaseQuery, now: () => number): RequestHandler {
-  return async (_request, response) => {
+  return async (request, response) => {
+    const section = validate(z.enum(['listed', 'upcoming']).default('listed'), request.query.section);
     const rows = await db.all<EventRow>(`
       SELECT ${fields} FROM events
       WHERE deleted_at IS NULL AND starts_at > ? AND code GLOB ? AND lower(category) = ?
+        AND (code GLOB ?) = ?
       ORDER BY starts_at, name, id LIMIT 6
-    `, now(), `${demoScreeningCodePrefix}*`, cinemaCategory.toLowerCase());
+    `, now(), `${demoScreeningCodePrefix}*`, cinemaCategory.toLowerCase(),
+    `${upcomingScreeningCodePrefix}*`, section === 'upcoming' ? 1 : 0);
     response.json(rows.map(eventResponse));
   };
 }

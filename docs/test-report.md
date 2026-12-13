@@ -5,7 +5,7 @@ Verified on Windows with Node.js 24.21.0, Vitest 4.1.12 and Chromium through Pla
 | Check | Command | Result |
 | --- | --- | --- |
 | Authentication API | `npm test` | 6 passed |
-| Events API and public screenings | `npm test` | 10 passed |
+| Events API and public screenings | `npm test` | 11 passed |
 | Bookings API and numbered seating | `npm test` | 12 passed |
 | Database transaction isolation | `npm test` | 1 passed |
 | Chromium workflows | `npm run test:e2e` | 5 passed |
@@ -19,16 +19,18 @@ Coverage from `npm run test:coverage` includes the server entry points.
 
 | Metric | Coverage |
 | --- | ---: |
-| Statements | 79.26% (260/328) |
-| Branches | 60.76% (79/130) |
+| Statements | 79.33% (261/329) |
+| Branches | 61.36% (81/132) |
 | Functions | 83.52% (71/85) |
-| Lines | 80.41% (230/286) |
+| Lines | 80.48% (231/287) |
 
 The API tests cover the credential and role checks, duplicate event codes, all search filter fields, validation errors, and the exact start-time boundary. Booking checks exercise two database connections competing for the last seat, recorded prices after an event edit, insufficient inventory, booking isolation, and cancellation restoring seats once. The transaction isolation test verifies that a failed transaction cannot roll back another request's write. Local coverage includes the hosted database adapter, API process launcher, and admin CLI entry point, which the local HTTP tests do not exercise.
 
 The Chromium tests cover registration, sign-in, search, booking, cancellation, event creation, editing, adding seats, and deleting events. They verify that the mobile header focuses the sign-in form and that the sign-in and event screens fit a 390 px viewport without horizontal scrolling.
 
 The screening checks verify that the landing page lists only upcoming demo cinema events. Chromium verifies that choosing a featured screening focuses sign-in, opens the matching event after authentication without reloading the document, and respects the reduced-motion setting.
+
+The movie-lineup checks verify that listed and upcoming movies are separated, and that Upcoming movies appears below Listed movies on the landing page.
 
 The desktop layout check verifies that the sign-in form appears beside the ticket artwork in the opening viewport.
 

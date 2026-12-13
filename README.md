@@ -4,7 +4,7 @@ Eventline is a full-stack event ticket booking system built for the Incubyte TDD
 
 [Open the live Vercel app](https://incubyte-event-ticket-booking-pi.vercel.app)
 
-The public landing page previews demo screenings. Choosing a screening opens sign-in and carries the selection into the events dashboard within the same React page. Interface animations follow the browser’s reduced-motion preference.
+The public landing page shows listed movies first and movie previews below in Upcoming movies. Choosing a screening opens sign-in and carries the selection into the events dashboard within the same React page. Interface animations follow the browser’s reduced-motion preference.
 
 ## Run locally
 
@@ -66,7 +66,7 @@ All event and booking routes require an `Authorization: Bearer <token>` header. 
 | --- | --- | --- |
 | `POST /api/auth/register` | Public | `email`, `password` |
 | `POST /api/auth/login` | Public | `email`, `password` |
-| `GET /api/featured-screenings` | Public | Up to six upcoming demo cinema events |
+| `GET /api/featured-screenings` | Public | Up to six movies in the listed lineup. Use `?section=upcoming` for the upcoming lineup. |
 | `GET /api/events` | Signed in | Upcoming events ordered by start time |
 | `GET /api/events/search` | Signed in | `name`, `venue`, `category`, `dateFrom`, `dateTo`, `minPrice`, `maxPrice` |
 | `POST /api/events` | Admin | `code`, `name`, `venue`, `category`, `startsAt`, `price`, `availableSeats` |

@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { cinemaCategory, demoScreeningCodePrefix } from '../shared/screenings.js';
+import { cinemaCategory, demoScreeningCodePrefix, upcomingScreeningCodePrefix } from '../shared/screenings.js';
 
 const screenings = [
   { suffix: 'FINAL-PIECE', name: 'The Final Piece', days: 5, price: 180, availableSeats: 36 },
@@ -8,6 +8,12 @@ const screenings = [
   { suffix: 'MOONWALK', name: 'Moonwalk', days: 15, price: 190, availableSeats: 38 },
   { suffix: 'REALITY', name: 'Reality', days: 17, price: 220, availableSeats: 44 },
   { suffix: 'JUMANJI', name: 'Jumanji: Open World', days: 23, price: 260, availableSeats: 64 },
+  { suffix: 'DUNE-PART-THREE', name: 'Dune: Part Three', days: 25, price: 280, availableSeats: 64, upcoming: true },
+  { suffix: '606', name: '606', days: 27, price: 190, availableSeats: 40, upcoming: true },
+  { suffix: 'NAVORIA', name: 'Navoria', days: 29, price: 180, availableSeats: 36, upcoming: true },
+  { suffix: 'KING', name: 'King', days: 31, price: 260, availableSeats: 58, upcoming: true },
+  { suffix: 'DADA', name: 'Dada', days: 33, price: 230, availableSeats: 42, upcoming: true },
+  { suffix: 'ATHIMANOHARAM', name: 'Athimanoharam', days: 35, price: 210, availableSeats: 44, upcoming: true },
 ];
 
 const base = new URL(process.env.EVENTLINE_URL || 'http://127.0.0.1:3001');
@@ -42,7 +48,7 @@ for (const [index, screening] of screenings.entries()) {
   startsAt.setUTCDate(now.getUTCDate() + screening.days);
   startsAt.setUTCHours(13 + index % 3, 30, 0, 0);
   const { response, data } = await post('/api/events', {
-    code: demoScreeningCodePrefix + screening.suffix,
+    code: (screening.upcoming ? upcomingScreeningCodePrefix : demoScreeningCodePrefix) + screening.suffix,
     name: screening.name,
     venue: `Eventline Demo Cinema, Studio ${1 + index % 3}`,
     category: cinemaCategory,

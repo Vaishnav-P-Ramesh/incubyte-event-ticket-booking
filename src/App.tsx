@@ -4,6 +4,7 @@ import { ApiError, message, request, type Booking, type Session, type SessionReq
 import { AuthScreen, Brand } from './AuthScreen';
 import { BookingList } from './Bookings';
 import { EventCard, SearchEvents } from './Events';
+import { isUpcomingScreening } from '../shared/screenings';
 
 const sessionKey = 'eventline-session';
 
@@ -106,6 +107,12 @@ export function App() {
   const isAdmin = session.user.role === 'admin';
   const showingEvents = page === 'events';
   const resource = showingEvents ? events : bookings;
+  const listedEvents = events?.data?.filter(event => !isUpcomingScreening(event)) ?? [];
+  const upcomingMovies = events?.data?.filter(isUpcomingScreening) ?? [];
+  const eventGroups = [
+    { id: 'listed-events', title: upcomingMovies.length ? 'Listed events' : `${listedEvents.length} ${listedEvents.length === 1 ? 'event' : 'events'}`, events: listedEvents },
+    { id: 'upcoming-events', title: 'Upcoming movies', events: upcomingMovies },
+  ];
 
   return (
     <>
@@ -148,12 +155,14 @@ export function App() {
         </div>}
         {showingEvents && events?.data && (
           <section className="event-results" aria-label="Event results">
-            {events.data.length ? <>
-              <h2>{events.data.length} {events.data.length === 1 ? 'event' : 'events'}</h2>
-              <div className="event-grid">
-                {events.data.map(event => <EventCard key={event.id} event={event} now={time} admin={isAdmin} onAction={kind => setAction({ kind, event })} />)}
-              </div>
-            </> : <p className="empty">{query ? 'No events match these filters.' : 'No upcoming events yet.'}</p>}
+            {events.data.length ? eventGroups.filter(group => group.events.length).map(group => (
+              <section key={group.id} className="event-group" aria-labelledby={group.id}>
+                <h2 id={group.id}>{group.title}</h2>
+                <div className="event-grid">
+                  {group.events.map(event => <EventCard key={event.id} event={event} now={time} admin={isAdmin} onAction={kind => setAction({ kind, event })} />)}
+                </div>
+              </section>
+            )) : <p className="empty">{query ? 'No events match these filters.' : 'No upcoming events yet.'}</p>}
           </section>
         )}
         {!showingEvents && bookings?.data && <BookingList bookings={bookings.data} now={time} onCancel={booking => setAction({ kind: 'cancel', booking })} />}
