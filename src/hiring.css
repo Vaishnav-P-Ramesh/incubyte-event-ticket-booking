@@ -97,6 +97,16 @@ dialog.hiring-dialog { width: min(calc(100% - 24px), 850px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .hiring-intro { animation: content-arrive .38s var(--motion-out) both; }
+  .hiring-pass { animation: content-arrive .38s 65ms var(--motion-out) both; }
+  .hiring-availability { animation: status-arrive .28s var(--motion-out) both; }
+  .hiring-seat-grid .cinema-seat:disabled { animation: hiring-seat-booked .28s var(--motion-out); }
   .hiring-register span { transition: transform 180ms ease; }
   .hiring-register:is(:hover, :focus-visible) span { transform: translate(2px, -2px); }
+}
+
+@keyframes hiring-seat-booked {
+  0% { scale: .94; }
+  55% { scale: 1.055; }
+  100% { scale: 1; }
 }

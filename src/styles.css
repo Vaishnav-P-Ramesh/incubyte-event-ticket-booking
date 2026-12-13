@@ -75,6 +75,9 @@ input { min-width: 0; }
 .header-actions { display: flex; align-items: center; gap: 8px; }
 .account-link, .sign-out, .theme-toggle { min-height: 38px; }
 .theme-toggle[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.theme-toggle { gap: 6px; }
+.theme-glyph { display: inline-block; font-size: 1.1em; line-height: 1; }
+.theme-toggle[aria-pressed="true"] .theme-glyph { rotate: 180deg; }
 
 .landing-shell, .page {
   --ticks: repeating-linear-gradient(to bottom, light-dark(#b9bac6, #4c506c) 0 1px, transparent 1px 20px, light-dark(#e1e1e7, #303348) 20px 21px, transparent 21px 40px);
@@ -219,7 +222,7 @@ label > input::placeholder { color: var(--muted); opacity: .94; }
 .event-cover-poster { padding: 0; }
 .event-cover-poster .category { position: absolute; bottom: 10px; left: 10px; }
 .event-cover-district { padding: 0; background: var(--panel); }
-.district-image-frame { aspect-ratio: 16 / 9; background: light-dark(#e8e8ee, #171927); }
+.district-image-frame { aspect-ratio: 16 / 9; overflow: hidden; background: light-dark(#e8e8ee, #171927); }
 .district-image-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .district-gallery-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 9px; border-top: 1px solid var(--line); }
 .district-gallery-controls { display: flex; align-items: center; gap: 6px; color: var(--muted); font: .73rem var(--mono); }
@@ -325,12 +328,15 @@ dialog h2 { margin-bottom: 15px; font-size: 2.6rem; line-height: 1; }
     --motion-out: cubic-bezier(.2, .65, .28, 1);
     scroll-behavior: smooth;
   }
-  .auth-intro, .page-hero, .landing-section-heading { animation: content-arrive .48s ease-out both; }
+  .auth-intro > *, .page-hero, .events-heading, .landing-section-heading { animation: content-arrive .4s var(--motion-out) both; }
+  .auth-intro > p { animation-delay: 45ms; }
+  .auth-intro .auth-content { animation-delay: 90ms; }
   .ticket-stack { animation: ticket-arrive .8s cubic-bezier(.19,.76,.29,1) both; }
   .screening-card, .event-card, .booking-row { animation: content-arrive .37s ease-out both; }
   .screening-card:nth-child(3n + 2), .event-card:nth-child(3n + 2) { animation-delay: 55ms; }
   .screening-card:nth-child(3n + 3), .event-card:nth-child(3n + 3) { animation-delay: 110ms; }
-  .filters, .notice, .cinema-auditorium, .cinema-review { animation: content-arrive .27s var(--motion-out) both; }
+  .filters { animation: filter-reveal .22s var(--motion-out) both; }
+  .notice, .cinema-auditorium, .cinema-review, .hiring-auditorium { animation: content-arrive .27s var(--motion-out) both; }
   .booking-status { animation: status-arrive .30s var(--motion-out) both; }
   dialog[open] { animation: dialog-arrive .24s ease-out both; }
   dialog[open]::backdrop { animation: shade-arrive .24s ease-out both; }
@@ -344,6 +350,8 @@ dialog h2 { margin-bottom: 15px; font-size: 2.6rem; line-height: 1; }
   .header-inner nav a:is([aria-current], :hover, :focus-visible)::after { scale: 1; }
   .button { transition: background-color .15s, translate .15s, box-shadow .15s, scale .16s var(--motion-out); }
   .button:active:enabled, a.button:active { scale: .97; }
+  .filter-toggle::after { transition: rotate .22s var(--motion-out), translate .22s var(--motion-out); }
+  .theme-glyph { transition: rotate .26s var(--motion-out); }
   .text-button { transition: color .18s var(--motion-out); }
   .text-button:active { color: var(--ink); }
   label > input { transition: border-color .16s, box-shadow .18s var(--motion-out); }
@@ -351,6 +359,13 @@ dialog h2 { margin-bottom: 15px; font-size: 2.6rem; line-height: 1; }
   .poster-frame img { transition: scale .45s var(--motion-out); }
   .screening-card:focus-within .poster-frame img,
   .event-card:focus-within .poster-frame img { scale: 1.045; }
+  .event-card, .screening-card, .booking-row { transition: border-color .2s var(--motion-out); }
+  .event-card:focus-within, .screening-card:focus-within, .booking-row:focus-within { border-color: var(--accent); }
+  .district-image-frame img[data-slide] { animation: gallery-image-in .24s var(--motion-out) both; }
+  .district-image-frame img[data-slide="-1"] { --gallery-offset: -10px; }
+  .district-gallery-controls button > span { transition: translate .16s var(--motion-out); }
+  .district-gallery-controls button:first-child:is(:hover, :focus-visible) > span { translate: -2px 0; }
+  .district-gallery-controls button:last-child:is(:hover, :focus-visible) > span { translate: 2px 0; }
   .ticket-sheet { transition: translate .5s var(--motion-out); }
   .screening-art span, .cover-pattern { transition: translate .25s ease; }
   .cinema-seat {
@@ -386,6 +401,14 @@ dialog h2 { margin-bottom: 15px; font-size: 2.6rem; line-height: 1; }
 }
 @keyframes content-arrive {
   from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes filter-reveal {
+  from { opacity: 0; translate: 0 -5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes gallery-image-in {
+  from { opacity: .45; translate: var(--gallery-offset, 10px) 0; }
   to { opacity: 1; translate: 0 0; }
 }
 @keyframes ticket-arrive {

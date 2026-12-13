@@ -26,5 +26,10 @@ export function ThemeToggle() {
     }
   }
 
-  return <button type="button" className="button secondary theme-toggle" aria-pressed={dark} onClick={toggle}>Dark mode</button>;
+  return (
+    <button type="button" className="button secondary theme-toggle" aria-pressed={dark} onClick={toggle}>
+      <span className="theme-glyph" aria-hidden="true">◐</span>
+      Dark mode
+    </button>
+  );
 }

@@ -45,7 +45,7 @@ export function HiringFeature({ event, onPick, section, signedIn = false, childr
       <div className="hiring-pass">
         <dl className="hiring-stats">
           <div><dt>Sample registrations</dt><dd>{sampleRegistrations}</dd></div>
-          <div><dt>Available seats</dt><dd>{event.availableSeats.toLocaleString('en-IN')}</dd></div>
+          <div><dt>Available seats</dt><dd className="hiring-availability" key={event.availableSeats}>{event.availableSeats.toLocaleString('en-IN')}</dd></div>
         </dl>
         <button type="button" className="button hiring-register" disabled={!event.availableSeats} onClick={onPick}
           aria-label={signedIn && event.availableSeats ? `Book ${event.name}` : undefined}>

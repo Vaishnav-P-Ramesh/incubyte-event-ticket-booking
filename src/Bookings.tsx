@@ -20,7 +20,7 @@ export function BookingList({ bookings, now, onCancel }: {
               {event.deleted && <p>This event has been removed from the listings.</p>}
             </div>
             <div className="booking-total">
-              <span className={`booking-status ${booking.status}`}>{booking.status === 'confirmed' ? 'Confirmed' : 'Cancelled'}</span>
+              <span key={booking.status} className={`booking-status ${booking.status}`}>{booking.status === 'confirmed' ? 'Confirmed' : 'Cancelled'}</span>
               <strong>{cost(booking.totalPrice)}</strong>
               <span>{booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}</span>
               {booking.seatNumbers.length > 0 && <span>Seats {booking.seatNumbers.map(seat =>
