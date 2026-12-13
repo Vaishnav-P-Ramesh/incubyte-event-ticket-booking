@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { sampleRegistrations } from '../shared/hiring';
 import { cost, request, showDate, type TicketEvent } from './api';
 import './hiring.css';
@@ -23,8 +23,14 @@ export function FeaturedHiring({ onPick }: { onPick: (event: TicketEvent) => voi
 
   if (!event) return null;
 
+  return <HiringFeature event={event} onPick={() => onPick(event)} section={section} />;
+}
+
+export function HiringFeature({ event, onPick, section, signedIn = false, children }: {
+  event: TicketEvent; onPick: () => void; section?: React.Ref<HTMLElement>; signedIn?: boolean; children?: ReactNode;
+}) {
   return (
-    <section ref={section} id="hiring" className="hiring-feature" aria-labelledby="hiring-heading">
+    <section ref={section} id="hiring" className={`hiring-feature${signedIn ? ' dashboard-hiring' : ''}`} aria-labelledby="hiring-heading">
       <div className="hiring-intro">
         <IncubyteLogo />
         <p className="hiring-kicker">Featured hiring event</p>
@@ -41,11 +47,13 @@ export function FeaturedHiring({ onPick }: { onPick: (event: TicketEvent) => voi
           <div><dt>Sample registrations</dt><dd>{sampleRegistrations}</dd></div>
           <div><dt>Available seats</dt><dd>{event.availableSeats.toLocaleString('en-IN')}</dd></div>
         </dl>
-        <button type="button" className="button hiring-register" disabled={!event.availableSeats} onClick={() => onPick(event)}>
-          {event.availableSeats ? 'Sign in to register' : 'Sold out'}
+        <button type="button" className="button hiring-register" disabled={!event.availableSeats} onClick={onPick}
+          aria-label={signedIn && event.availableSeats ? `Book ${event.name}` : undefined}>
+          {event.availableSeats ? signedIn ? 'Book now' : 'Sign in to register' : 'Sold out'}
           {!!event.availableSeats && <span aria-hidden="true">↗</span>}
         </button>
         <p className="hiring-disclosure">Eventline demo. No job application is submitted.</p>
+        {children}
       </div>
     </section>
   );

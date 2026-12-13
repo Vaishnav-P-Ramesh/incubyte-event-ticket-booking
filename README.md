@@ -76,8 +76,8 @@ Routes marked Signed in, Admin or Booking owner require the `Authorization: Bear
 | `PUT /api/events/:id` | Admin | `code`, `name`, `venue`, `category`, `startsAt`, `price` |
 | `DELETE /api/events/:id` | Admin | Removes the event from discovery |
 | `POST /api/events/:id/add-seats` | Admin | `{ "seats": 50 }` |
-| `GET /api/events/:id/seats` | Signed in | Numbered seat plan for a demo screening |
-| `POST /api/events/:id/book` | Signed in | `{ "tickets": 2 }`, or `{ "tickets": 2, "seatNumbers": [2, 3] }` for a numbered screening |
+| `GET /api/events/:id/seats` | Signed in | Numbered seat plan for a demo screening or the Incubyte hiring table |
+| `POST /api/events/:id/book` | Signed in | `{ "tickets": 2 }`, or `{ "tickets": 2, "seatNumbers": [2, 3] }` for an event with numbered seats |
 | `GET /api/bookings/me` | Signed in | The signed-in account’s booking history |
 | `POST /api/bookings/:id/cancel` | Booking owner | Returns the tickets before the event starts |
 
@@ -96,6 +96,12 @@ Choose a screening, select numbered seats, review the total and confirm in the s
 The [Incubyte Hiring feature](https://incubyte-event-ticket-booking-pi.vercel.app/#hiring) is an Eventline demo. It displays 2,000 sample registrations and starts with 10 bookable seats. The card uses the white wordmark from [Incubyte’s website](https://incubyte.co/).
 
 To preview it locally, sign in as an admin and add an event named `Incubyte Hiring` with code `DEMO-HIRING-INCUBYTE`, category `Hiring`, venue `Online`, a future start date, price `0`, and `10` seats.
+
+On the Events dashboard, **Book now** opens the illustrated table. Booked places are marked red and disabled, and the same labels appear in My bookings. Cancelling a booking releases its seats.
+
+## District live events
+
+Run `npm run seed:district` with the same admin settings as the screening seed to add the curated live catalogue. The script skips past dates and preserves existing bookings and seat counts. In the dashboard, each card links to its original District listing. Eventline bookings for those cards are demos.
 
 ## Booking and inventory
 

@@ -3,6 +3,7 @@ import { cost, showDate, type TicketEvent } from './api';
 import { MoviePoster, moviePoster } from './MoviePoster';
 import { IncubyteLogo } from './FeaturedHiring';
 import { hiringCategory, hiringEventCode, sampleRegistrations } from '../shared/hiring';
+import { districtListing } from '../shared/district-events';
 
 export type EventAction = 'book' | 'edit' | 'addSeats' | 'delete';
 
@@ -46,6 +47,9 @@ function categoryColor(category: string) {
     case 'conference': return 'blue';
     case 'sports': return 'green';
     case 'theatre': return 'clay';
+    case 'stand-up comedy': return 'clay';
+    case 'convention': return 'blue';
+    case 'dance': return 'violet';
     default: return 'green';
   }
 }
@@ -56,6 +60,7 @@ export function EventCard({ event, now, admin, onAction }: {
   const started = Date.parse(event.startsAt) <= now;
   const soldOut = event.availableSeats === 0;
   const poster = moviePoster(event);
+  const district = districtListing(event.code);
   const hiring = event.code === hiringEventCode && event.category.toLowerCase() === hiringCategory.toLowerCase();
   return (
     <article className="event-card">
@@ -68,6 +73,10 @@ export function EventCard({ event, now, admin, onAction }: {
         <h3>{event.name}</h3>
         <p className="text-muted break-words">{event.venue}</p>
         {hiring && <p className="seat-count">Demo event · {sampleRegistrations} sample registrations</p>}
+        {district && <div className="district-card-meta">
+          <span className="seat-count">Eventline demo booking</span>
+          <a className="text-button" href={`https://www.district.in/events/${district.listing}`}>View on District ↗</a>
+        </div>}
         <div className="card-footer">
           <div><p className="price">{cost(event.price)}</p><p className="seat-count">{started ? 'Event started' : soldOut ? 'No seats left' : `${event.availableSeats.toLocaleString('en-IN')} ${event.availableSeats === 1 ? 'seat' : 'seats'} left`}</p></div>
           <button type="button" className="button primary book-button" disabled={started || soldOut}

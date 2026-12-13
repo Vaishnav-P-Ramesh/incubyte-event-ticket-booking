@@ -45,6 +45,51 @@
 .event-cover.hiring-cover { display: flex; align-items: center; justify-content: center; background: linear-gradient(130deg, #10101e, #373056); }
 .hiring-cover .category { position: absolute; top: 10px; left: 10px; }
 
+.dashboard-hiring { margin-block: 0 12px; }
+.hiring-admin { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 7px; }
+.hiring-admin .text-button { color: var(--hiring-gold); }
+
+dialog.hiring-dialog { width: min(calc(100% - 24px), 850px); }
+.hiring-auditorium { --booked-seat: #9c2637; }
+.hiring-table {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: light-dark(#dedee7, #202131);
+}
+.hiring-table img { display: block; width: 100%; height: auto; }
+.hiring-seat-grid {
+  position: absolute;
+  inset: 32% 8.4% 23%;
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+}
+.hiring-seat-grid .cinema-seat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: min(88%, 64px);
+  height: clamp(28px, 6vw, 44px);
+  border: 1px solid #e9daaf;
+  border-radius: 6px;
+  background: #231e34;
+  color: #ffedc3;
+  box-shadow: 0 2px 5px #0008;
+  font-weight: 700;
+}
+.hiring-seat-grid .cinema-seat:hover:enabled { border-color: #ffe6a7; color: #fff; }
+.hiring-seat-grid .cinema-seat:focus-visible { outline: 2px solid #ffdf98; outline-offset: 2px; }
+.hiring-seat-grid .cinema-seat[aria-pressed="true"] { background: #f4d99c; border-color: #fff2d3; color: #291e34; }
+.hiring-seat-grid .cinema-seat:disabled { background: var(--booked-seat); color: #fff; border-color: #ffdce0; border-style: solid; }
+.hiring-auditorium .cinema-legend span:nth-child(1)::before { background: #231e34; border-color: #e9daaf; }
+.hiring-auditorium .cinema-legend span:nth-child(2)::before { background: #f4d99c; border-color: #90805a; }
+.hiring-auditorium .cinema-legend span:nth-child(3)::before { background: var(--booked-seat); border: 1px solid #ffdce0; }
+
 @media (max-width: 680px) {
   .hiring-feature { grid-template-columns: minmax(0, 1fr); }
   .hiring-kicker { margin-top: 22px; }

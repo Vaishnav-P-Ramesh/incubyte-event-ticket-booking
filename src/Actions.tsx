@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { cost, localDateTime, message, type Booking, type SessionRequest, type TicketEvent } from './api';
 import type { EventAction } from './Events';
 import { isDemoScreening } from '../shared/screenings';
+import { isHiringEvent } from '../shared/hiring';
+import { districtListing } from '../shared/district-events';
 import { CinemaBooking } from './CinemaBooking';
 
 export type Action = { kind: 'create' }
@@ -24,13 +26,13 @@ function EventFields({ event }: { event?: TicketEvent }) {
 }
 
 type ActionDialogProps = {
-  action: Action; call: SessionRequest; onClose: () => void; onComplete: (notice: string) => void;
+  action: Action; call: SessionRequest; onClose: () => void; onComplete: (notice: string, keepOpen?: boolean) => void;
 };
 
 export function ActionDialog(props: ActionDialogProps) {
   const { action, call, onClose, onComplete } = props;
-  if (action.kind === 'book' && isDemoScreening(action.event)) {
-    return <CinemaBooking event={action.event} call={call} onClose={onClose} onComplete={onComplete} />;
+  if (action.kind === 'book' && (isDemoScreening(action.event) || isHiringEvent(action.event))) {
+    return <CinemaBooking event={action.event} hiring={isHiringEvent(action.event)} call={call} onClose={onClose} onComplete={onComplete} />;
   }
   return <StandardActionDialog {...props} />;
 }
@@ -68,6 +70,7 @@ function StandardActionDialog({ action, call, onClose, onComplete }: ActionDialo
       submitLabel = 'Confirm booking';
       fields = <>
         <p className="dialog-context">{action.event.name}</p>
+        {districtListing(action.event.code) && <p className="field-hint">This demo reservation does not grant admission to the District event.</p>}
         <label>Tickets<input name="tickets" type="number" min="1" max={action.event.availableSeats} step="1" required value={tickets} onChange={event => setTickets(event.target.value)} /></label>
         <div className="dialog-total"><span>Total</span><strong>{cost(action.event.price * Number(tickets))}</strong></div>
       </>;

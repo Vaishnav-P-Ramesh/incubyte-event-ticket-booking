@@ -5,6 +5,9 @@ import { AuthScreen, Brand } from './AuthScreen';
 import { BookingList } from './Bookings';
 import { EventCard, SearchEvents } from './Events';
 import { ThemeToggle } from './ThemeToggle';
+import { HiringFeature } from './FeaturedHiring';
+import { isHiringEvent } from '../shared/hiring';
+import { districtListing } from '../shared/district-events';
 import { isUpcomingScreening } from '../shared/screenings';
 
 const sessionKey = 'eventline-session';
@@ -108,9 +111,11 @@ export function App() {
   const isAdmin = session.user.role === 'admin';
   const showingEvents = page === 'events';
   const resource = showingEvents ? events : bookings;
-  const listedEvents = events?.data?.filter(event => !isUpcomingScreening(event)) ?? [];
+  const hiring = events?.data?.find(event => isHiringEvent(event) && Date.parse(event.startsAt) > time);
+  const listedEvents = events?.data?.filter(event => event !== hiring && !districtListing(event.code) && !isUpcomingScreening(event)) ?? [];
   const upcomingMovies = events?.data?.filter(isUpcomingScreening) ?? [];
   const eventGroups = [
+    { id: 'live-events', title: 'Live events and experiences', events: events?.data?.filter(event => districtListing(event.code)) ?? [] },
     { id: 'listed-events', title: upcomingMovies.length ? 'Listed events' : `${listedEvents.length} ${listedEvents.length === 1 ? 'event' : 'events'}`, events: listedEvents },
     { id: 'upcoming-events', title: 'Upcoming movies', events: upcomingMovies },
   ];
@@ -142,17 +147,25 @@ export function App() {
         </div>
       </header>
       <main id="main-content" className="shell page" tabIndex={-1}>
-        <section className="page-hero">
-          <div className="hero-tickets" aria-hidden="true"><span /><span /></div>
-          <h1>{showingEvents ? query ? 'Search results' : 'Upcoming events' : 'My bookings'}</h1>
+        <section className={showingEvents ? 'events-heading' : 'page-hero'}>
+          {!showingEvents && <div className="hero-tickets" aria-hidden="true"><span /><span /></div>}
+          <h1>{showingEvents ? query ? 'Search results' : 'Events' : 'My bookings'}</h1>
           {showingEvents && isAdmin && <button className="button accent" onClick={() => setAction({ kind: 'create' })}>Add event</button>}
         </section>
+        {notice && <p role="status" className="notice action-notice">{notice}</p>}
+        {showingEvents && hiring && (
+          <HiringFeature event={hiring} signedIn onPick={() => setAction({ kind: 'book', event: hiring })}>
+            {isAdmin && <div className="hiring-admin">
+              <button className="text-button" onClick={() => setAction({ kind: 'edit', event: hiring })}>Edit event</button>
+              <button className="text-button" onClick={() => setAction({ kind: 'delete', event: hiring })}>Delete event</button>
+            </div>}
+          </HiringFeature>
+        )}
         {showingEvents && <SearchEvents key={page} initialName={new URLSearchParams(query).get('name') ?? ''} onSearch={value => {
           setQuery(value);
           setRefresh(current => current + 1);
           setNotice('');
         }} />}
-        {notice && <p role="status" className="notice action-notice">{notice}</p>}
         {!resource && <p className="empty" role="status">Loading {showingEvents ? 'events' : 'bookings'}…</p>}
         {resource?.error && <div className="notice error action-notice" role="alert">
           <span>{resource.error}</span> <button className="text-button" onClick={() => setRefresh(current => current + 1)}>Retry</button>
@@ -171,8 +184,8 @@ export function App() {
         )}
         {!showingEvents && bookings?.data && <BookingList bookings={bookings.data} now={time} onCancel={booking => setAction({ kind: 'cancel', booking })} />}
       </main>
-      {action && <ActionDialog action={action} call={call} onClose={() => setAction(null)} onComplete={value => {
-        setAction(null);
+      {action && <ActionDialog action={action} call={call} onClose={() => setAction(null)} onComplete={(value, keepOpen) => {
+        if (!keepOpen) setAction(null);
         setNotice(value);
         setRefresh(current => current + 1);
       }} />}

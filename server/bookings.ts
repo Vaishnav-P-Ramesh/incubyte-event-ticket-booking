@@ -5,7 +5,8 @@ import { z } from 'zod';
 import type { User } from './auth.js';
 import { HttpError, validate } from './http.js';
 import { maximumNumberedSeats } from '../shared/cinema.js';
-import { getCinemaPlan, parseSeatNumbers } from './cinema.js';
+import { getSeatPlan, parseSeatNumbers } from './cinema.js';
+import { isHiringEvent } from '../shared/hiring.js';
 
 type BookingRow = {
   id: string;
@@ -88,24 +89,27 @@ export function bookingRoutes(db: Database, now: () => number) {
     connection.first<BookingRow>(`${selectBooking} WHERE b.id = ?`, id);
 
   events.get('/:id/seats', async (request, response) => {
-    response.json(await getCinemaPlan(db, request.params.id, now()));
+    response.set('Cache-Control', 'no-store').json(await getSeatPlan(db, request.params.id, now()));
   });
 
   events.post('/:id/book', async (request, response) => {
-    const { tickets, seatNumbers } = validate(ticketsSchema, request.body);
+    const { tickets, seatNumbers: requestedSeats } = validate(ticketsSchema, request.body);
     const eventId = request.params.id;
     const user = response.locals.user as User;
     const booking = await db.transaction(async transaction => {
-      const event = await transaction.first<{ startsAt: number; price: number; availableSeats: number }>(`
-        SELECT starts_at AS startsAt, price_minor AS price, available_seats AS availableSeats
+      const event = await transaction.first<{ code: string; category: string; startsAt: number; price: number; availableSeats: number }>(`
+        SELECT code, category, starts_at AS startsAt, price_minor AS price, available_seats AS availableSeats
         FROM events WHERE id = ? AND deleted_at IS NULL
       `, eventId);
       if (!event) throw new HttpError(404, 'Event not found.');
       const bookedAt = now();
       if (event.startsAt <= bookedAt) throw new HttpError(409, 'This event has already started.');
       if (tickets > event.availableSeats) throw new HttpError(409, 'There are not enough seats available.');
-      if (seatNumbers) {
-        const plan = await getCinemaPlan(transaction, eventId, bookedAt);
+      let seatNumbers = requestedSeats;
+      if (seatNumbers || isHiringEvent(event)) {
+        const plan = await getSeatPlan(transaction, eventId, bookedAt);
+        seatNumbers ??= Array.from({ length: plan.capacity }, (_, index) => index + 1)
+          .filter(seat => !plan.unavailable.includes(seat)).slice(0, tickets);
         if (seatNumbers.some(seat => seat > plan.capacity)) throw new HttpError(400, 'Choose seats within the numbered layout.');
         if (seatNumbers.some(seat => plan.unavailable.includes(seat))) {
           throw new HttpError(409, 'Some selected seats are no longer available. Choose again.');

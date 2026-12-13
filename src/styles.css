@@ -172,6 +172,8 @@ input { min-width: 0; }
 .ticket-stub span { width: 48%; height: 62%; background: repeating-linear-gradient(90deg, var(--on-accent) 0 1px, transparent 1px 3px, var(--on-accent) 3px 5px, transparent 5px 8px); }
 
 .page { min-height: calc(100dvh - 66px); padding: 0 var(--gutter) 60px; }
+.events-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block: clamp(20px, 4vw, 40px) 17px; }
+.events-heading h1 { font-size: clamp(2.8rem, 5.2vw, 5rem); line-height: .95; letter-spacing: -.035em; }
 .page-hero {
   isolation: isolate; overflow: hidden; position: relative; display: flex; align-items: end; justify-content: space-between;
   min-height: 196px; gap: 16px; padding-block: 39px 27px; border-bottom: 1px solid var(--line);
@@ -226,6 +228,8 @@ label > input::placeholder { color: var(--muted); opacity: .94; }
 .card-footer { display: flex; justify-content: space-between; align-items: end; gap: 9px; margin-top: auto; border-top: 1px dashed var(--line); padding-top: 13px; }
 .price { font-size: 1.15rem; font-weight: 670; overflow-wrap: anywhere; }
 .seat-count { font-size: .8rem; color: var(--muted); }
+.district-card-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 8px; }
+.district-card-meta .text-button { min-height: auto; font-size: .8rem; }
 .book-button { min-width: 74px; margin-right: 3px; }
 .card-admin { display: flex; flex-wrap: wrap; gap: 15px; padding: 6px 16px; border-top: 1px solid var(--line); background: var(--panel); }
 

@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { cinemaCategory, demoScreeningCodePrefix, upcomingScreeningCodePrefix } from '../shared/screenings.js';
+import { districtEvents } from '../shared/district-events.js';
 
 const screenings = [
   { suffix: 'FINAL-PIECE', name: 'The Final Piece', days: 5, price: 180, availableSeats: 36 },
@@ -43,11 +44,11 @@ const { response: login, data: session } = await post('/api/auth/login', { email
 if (!login.ok || session.user?.role !== 'admin' || !session.token) throw new Error('Could not sign in as an Eventline admin.');
 
 const now = new Date();
-for (const [index, screening] of screenings.entries()) {
+const movieEvents = screenings.map((screening, index) => {
   const startsAt = new Date(now);
   startsAt.setUTCDate(now.getUTCDate() + screening.days);
   startsAt.setUTCHours(13 + index % 3, 30, 0, 0);
-  const { response, data } = await post('/api/events', {
+  return {
     code: (screening.upcoming ? upcomingScreeningCodePrefix : demoScreeningCodePrefix) + screening.suffix,
     name: screening.name,
     venue: `Eventline Demo Cinema, Studio ${1 + index % 3}`,
@@ -55,11 +56,18 @@ for (const [index, screening] of screenings.entries()) {
     startsAt: startsAt.toISOString(),
     price: screening.price,
     availableSeats: screening.availableSeats,
-  }, session.token);
+  };
+});
+const catalogue = process.argv.includes('--district')
+  ? districtEvents.filter(event => Date.parse(event.startsAt) > now.getTime()).map(({ listing, ...event }) => event)
+  : movieEvents;
+
+for (const event of catalogue) {
+  const { response, data } = await post('/api/events', event, session.token);
   if (response.status === 409) {
-    console.log(`Already added: ${screening.name}`);
+    console.log(`Already added: ${event.name}`);
     continue;
   }
-  if (response.status !== 201) throw new Error(`Could not add "${screening.name}": ${data.error ?? response.status}`);
-  console.log(`Added: ${screening.name}`);
+  if (response.status !== 201) throw new Error(`Could not add "${event.name}": ${data.error ?? response.status}`);
+  console.log(`Added: ${event.name}`);
 }

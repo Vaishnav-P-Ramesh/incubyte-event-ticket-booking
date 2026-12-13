@@ -6,7 +6,7 @@ Verified on Windows with Node.js 24.21.0, Vitest 4.1.12 and Chromium through Pla
 | --- | --- | --- |
 | Authentication API | `npm test` | 6 passed |
 | Events API and public features | `npm test` | 12 passed |
-| Bookings API and numbered seating | `npm test` | 12 passed |
+| Bookings API and numbered seating | `npm test` | 13 passed |
 | Database transaction isolation | `npm test` | 1 passed |
 | Chromium workflows | `npm run test:e2e` | 7 passed |
 | TypeScript and Vite production build | `npm run build` | Passed |
@@ -19,10 +19,10 @@ Coverage from `npm run test:coverage` includes the server entry points.
 
 | Metric | Coverage |
 | --- | ---: |
-| Statements | 79.57% (265/333) |
-| Branches | 61.94% (83/134) |
-| Functions | 83.90% (73/87) |
-| Lines | 80.75% (235/291) |
+| Statements | 79.42% (274/345) |
+| Branches | 64.70% (99/153) |
+| Functions | 84.26% (75/89) |
+| Lines | 80.13% (242/302) |
 
 The API tests cover the credential and role checks, duplicate event codes, all search filter fields, validation errors, and the exact start-time boundary. Booking checks exercise two database connections competing for the last seat, recorded prices after an event edit, insufficient inventory, booking isolation, and cancellation restoring seats once. The transaction isolation test verifies that a failed transaction cannot roll back another request's write. Local coverage includes the hosted database adapter, API process launcher, and admin CLI entry point, which the local HTTP tests do not exercise.
 
@@ -32,7 +32,7 @@ The screening checks verify that the landing page lists only upcoming demo cinem
 
 The movie-lineup checks verify that listed and upcoming movies are separated, and that Upcoming movies appears below Listed movies on the landing page.
 
-The hiring checks verify that only the featured upcoming event is public and that booking a seat changes the published availability. Chromium verifies the mobile deep link, official wordmark, sample count and sign-in handoff to the booking dialog.
+The hiring checks verify that only the featured upcoming event is public and that booking a seat changes the published availability. The table supports ten seats, rejects competing reservations for the same seat, and releases a cancelled seat. Chromium verifies the featured dashboard placement, mobile deep link, official wordmark, sample count, booked-seat styling and seat labels in booking history.
 
 The theme checks cover the system default, saved overrides after a reload and sign-in, mobile layout, admin dialog surfaces, and selected cinema seats.
 

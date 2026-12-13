@@ -1,5 +1,6 @@
 import { maximumNumberedSeats, type SeatPlan } from '../shared/cinema.js';
 import { isDemoScreening } from '../shared/screenings.js';
+import { isHiringEvent } from '../shared/hiring.js';
 import type { DatabaseQuery } from './database.js';
 import { HttpError } from './http.js';
 
@@ -7,7 +8,7 @@ export function parseSeatNumbers(value: string): number[] {
   return value ? value.split(',').map(Number).sort((a, b) => a - b) : [];
 }
 
-export async function getCinemaPlan(db: DatabaseQuery, eventId: string, now: number): Promise<SeatPlan> {
+export async function getSeatPlan(db: DatabaseQuery, eventId: string, now: number): Promise<SeatPlan> {
   const event = await db.first<{
     code: string; category: string; startsAt: number; priceMinor: number;
     availableSeats: number; confirmedTickets: number; assigned: string;
@@ -22,8 +23,10 @@ export async function getCinemaPlan(db: DatabaseQuery, eventId: string, now: num
       ), '') AS assigned
     FROM events e WHERE e.id = ? AND e.deleted_at IS NULL
   `, eventId);
-  if (!event || !isDemoScreening(event)) throw new HttpError(404, 'Numbered seating is unavailable for this event.');
-  if (event.startsAt <= now) throw new HttpError(409, 'This screening has already started.');
+  if (!event || !(isDemoScreening(event) || isHiringEvent(event))) {
+    throw new HttpError(404, 'Numbered seating is unavailable for this event.');
+  }
+  if (event.startsAt <= now) throw new HttpError(409, 'This event has already started.');
 
   const { availableSeats } = event;
   const price = event.priceMinor / 100;
@@ -31,7 +34,7 @@ export async function getCinemaPlan(db: DatabaseQuery, eventId: string, now: num
   if (capacity > maximumNumberedSeats) return { capacity: 0, availableSeats, unavailable: [], price };
 
   const unavailable = new Set(parseSeatNumbers(event.assigned));
-  // Earlier bookings without seat numbers still count against the screening's capacity.
+  // Earlier bookings without seat numbers still count against capacity.
   for (let seat = capacity; unavailable.size < event.confirmedTickets && seat > 0; seat -= 1) {
     unavailable.add(seat);
   }

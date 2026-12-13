@@ -11,6 +11,7 @@
     "dev:api": "tsx watch server/index.ts",
     "admin:create": "tsx server/create-admin.ts",
     "seed:screenings": "tsx scripts/add-demo-screenings.ts",
+    "seed:district": "tsx scripts/add-demo-screenings.ts --district",
     "start": "tsx server/index.ts",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",

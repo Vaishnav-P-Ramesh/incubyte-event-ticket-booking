@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { requireAdmin } from './auth.js';
 import { HttpError, validate } from './http.js';
 import { cinemaCategory, demoScreeningCodePrefix, upcomingScreeningCodePrefix } from '../shared/screenings.js';
-import { hiringCategory, hiringEventCode } from '../shared/hiring.js';
+import { hiringCapacity, hiringCategory, hiringEventCode, isHiringEvent } from '../shared/hiring.js';
 
 type EventRow = {
   id: string;
@@ -142,6 +142,9 @@ export function eventsRouter(db: DatabaseQuery, now: () => number) {
 
   routes.post('/', requireAdmin, async (request, response) => {
     const event = validate(createEvent, request.body);
+    if (event.code === hiringEventCode && (!isHiringEvent(event) || event.availableSeats !== hiringCapacity)) {
+      throw new HttpError(400, 'The featured hiring event needs the Hiring category and 10 seats.');
+    }
     const id = randomUUID();
     const row = await db.first<EventRow>(`
       INSERT INTO events (id, code, name, venue, category, starts_at, price_minor, available_seats)
@@ -155,14 +158,20 @@ export function eventsRouter(db: DatabaseQuery, now: () => number) {
   routes.put('/:id', requireAdmin, async (request, response) => {
     const id = request.params.id;
     const event = validate(eventDetails, request.body);
+    if (event.code === hiringEventCode && !isHiringEvent(event)) {
+      throw new HttpError(400, 'Keep the featured hiring event in the Hiring category.');
+    }
     const row = await db.first<EventRow>(`
       UPDATE OR IGNORE events
       SET code = ?, name = ?, venue = ?, category = ?, starts_at = ?, price_minor = ?
-      WHERE id = ? AND deleted_at IS NULL
+      WHERE id = ? AND deleted_at IS NULL AND (code = ?) = (? = ?)
       RETURNING ${fields}
-    `, event.code, event.name, event.venue, event.category, event.startsAt, event.price, id);
+    `, event.code, event.name, event.venue, event.category, event.startsAt, event.price, id, hiringEventCode, event.code, hiringEventCode);
     if (!row) {
-      await requireEvent(id);
+      const existing = await requireEvent(id);
+      if (existing.code === hiringEventCode || event.code === hiringEventCode) {
+        throw new HttpError(409, 'The featured hiring event code is reserved.');
+      }
       throw new HttpError(409, 'That event code is already in use.');
     }
     response.json(eventResponse(row));
@@ -181,13 +190,14 @@ export function eventsRouter(db: DatabaseQuery, now: () => number) {
     const id = request.params.id;
     const row = await db.first<EventRow>(`
       UPDATE events SET available_seats = available_seats + ?
-      WHERE id = ? AND deleted_at IS NULL AND available_seats <= ? - coalesce((
+      WHERE id = ? AND deleted_at IS NULL AND code != ? AND available_seats <= ? - coalesce((
         SELECT sum(tickets) FROM bookings WHERE event_id = events.id AND status = 'confirmed'
       ), 0)
       RETURNING ${fields}
-    `, seats, id, Number.MAX_SAFE_INTEGER - seats);
+    `, seats, id, hiringEventCode, Number.MAX_SAFE_INTEGER - seats);
     if (!row) {
-      await requireEvent(id);
+      const existing = await requireEvent(id);
+      if (existing.code === hiringEventCode) throw new HttpError(400, 'The hiring table has a fixed capacity of 10 seats.');
       throw new HttpError(400, 'Total available seats exceed the supported limit.');
     }
     response.json(eventResponse(row));
