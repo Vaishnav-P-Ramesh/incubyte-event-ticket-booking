@@ -44,7 +44,16 @@ test('featured screenings lead to the matching booking view on the same page', a
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Search results' })).toBeVisible();
   await expect(page.getByLabel('Event name')).toHaveValue('A Screen in the Dark');
-  await expect(page.getByRole('button', { name: 'Book A Screen in the Dark' })).toBeVisible();
+  await page.getByRole('button', { name: 'Book A Screen in the Dark' }).click();
+  const cinema = page.getByRole('dialog');
+  await cinema.getByRole('button', { name: 'Seat A2' }).click();
+  await cinema.getByRole('button', { name: 'Seat A3' }).click();
+  await cinema.getByRole('button', { name: 'Review booking' }).click();
+  await expect(cinema.getByText('A2, A3', { exact: true })).toBeVisible();
+  await cinema.getByRole('button', { name: 'Confirm booking' }).click();
+  await expect(cinema).toBeHidden();
+  await page.getByRole('link', { name: 'My bookings' }).click();
+  await expect(page.getByText('Seats A2, A3')).toBeVisible();
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(navigationStart);
 });
 
