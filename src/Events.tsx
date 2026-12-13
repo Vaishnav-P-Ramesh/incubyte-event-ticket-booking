@@ -1,5 +1,5 @@
-import type { FormEvent } from 'react';
-import { cost, showDate, type TicketEvent } from './api';
+import { useRef, useState, type FormEvent } from 'react';
+import { cost, localDateTime, showDate, type TicketEvent } from './api';
 import { MoviePoster, moviePoster } from './MoviePoster';
 import { IncubyteLogo } from './FeaturedHiring';
 import { hiringCategory, hiringEventCode, sampleRegistrations } from '../shared/hiring';
@@ -9,7 +9,22 @@ import { districtMedia } from './districtMedia';
 
 export type EventAction = 'book' | 'edit' | 'addSeats' | 'delete';
 
-export function SearchEvents({ initialName, onSearch }: { initialName: string; onSearch: (query: string) => void }) {
+export function SearchEvents({ query, onSearch }: { query: string; onSearch: (query: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const applied = new URLSearchParams(query);
+
+  function closeWithQuery(value: string) {
+    onSearch(value);
+    setOpen(false);
+    toggle.current?.focus();
+  }
+
+  function dateValue(field: string) {
+    const value = applied.get(field);
+    return value ? localDateTime(value).slice(0, 10) : '';
+  }
+
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -20,25 +35,33 @@ export function SearchEvents({ initialName, onSearch }: { initialName: string; o
     for (const [field, time] of [['dateFrom', '00:00:00.000'], ['dateTo', '23:59:59.999']]) {
       if (params.has(field)) params.set(field, new Date(`${params.get(field)}T${time}`).toISOString());
     }
-    onSearch(params.toString());
+    closeWithQuery(params.toString());
   }
 
   return (
-    <form className="filters" onSubmit={search} onReset={() => onSearch('')} aria-label="Find events">
-      <div className="filter-fields">
-        <label className="search-name">Event name<input name="name" type="search" placeholder="Search by name" defaultValue={initialName} /></label>
-        <label>Venue<input name="venue" placeholder="Any venue" /></label>
-        <label>Category<input name="category" placeholder="Any category" /></label>
-        <label>From date<input name="dateFrom" type="date" /></label>
-        <label>To date<input name="dateTo" type="date" /></label>
-        <label>Min price<input name="minPrice" type="number" min="0" step="0.01" placeholder="₹0" /></label>
-        <label>Max price<input name="maxPrice" type="number" min="0" step="0.01" placeholder="Any price" /></label>
+    <div className="event-filters">
+      <button ref={toggle} className="button secondary filter-toggle" type="button"
+        aria-expanded={open} aria-controls="event-filter-panel" onClick={() => setOpen(current => !current)}>
+        {applied.size ? `Filters (${applied.size})` : 'Filters'}
+      </button>
+      <div id="event-filter-panel" hidden={!open}>
+        <form key={query} className="filters" onSubmit={search} onReset={() => closeWithQuery('')} aria-label="Find events">
+          <div className="filter-fields">
+            <label className="search-name">Event name<input name="name" type="search" placeholder="Search by name" defaultValue={applied.get('name') ?? ''} /></label>
+            <label>Venue<input name="venue" placeholder="Any venue" defaultValue={applied.get('venue') ?? ''} /></label>
+            <label>Category<input name="category" placeholder="Any category" defaultValue={applied.get('category') ?? ''} /></label>
+            <label>From date<input name="dateFrom" type="date" defaultValue={dateValue('dateFrom')} /></label>
+            <label>To date<input name="dateTo" type="date" defaultValue={dateValue('dateTo')} /></label>
+            <label>Min price<input name="minPrice" type="number" min="0" step="0.01" placeholder="₹0" defaultValue={applied.get('minPrice') ?? ''} /></label>
+            <label>Max price<input name="maxPrice" type="number" min="0" step="0.01" placeholder="Any price" defaultValue={applied.get('maxPrice') ?? ''} /></label>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <button className="button primary" type="submit">Search events</button>
+            <button className="text-button" type="reset">Clear filters</button>
+          </div>
+        </form>
       </div>
-      <div className="flex flex-wrap items-center gap-4">
-        <button className="button primary" type="submit">Search events</button>
-        <button className="text-button" type="reset">Clear filters</button>
-      </div>
-    </form>
+    </div>
   );
 }
 

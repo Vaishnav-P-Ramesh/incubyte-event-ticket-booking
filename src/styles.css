@@ -194,7 +194,11 @@ label > input:focus { border-color: var(--accent); }
 label > input::placeholder { color: var(--muted); opacity: .94; }
 .field-stack { display: grid; gap: 16px; }
 .field-hint { color: var(--muted); font-weight: 400; }
-.filters { display: grid; gap: 14px; padding-block: 19px; border-bottom: 1px solid var(--line); }
+.event-filters { padding-block: 12px; border-bottom: 1px solid var(--line); }
+.filter-toggle { gap: 12px; }
+.filter-toggle::after { content: ""; width: 6px; height: 6px; border-right: 1px solid; border-bottom: 1px solid; rotate: 45deg; translate: 0 -2px; }
+.filter-toggle[aria-expanded="true"]::after { rotate: 225deg; translate: 0 1px; }
+.filters { display: grid; gap: 14px; padding-top: 14px; }
 .filter-fields { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)) repeat(2, minmax(0, .72fr)); gap: 10px; }
 .empty { margin-top: 21px; padding: 30px 20px; text-align: center; border: 1px dashed light-dark(#b1b3c3, #676c85); color: var(--muted); background: light-dark(#f9f9fbc9, #1b1d2a); }
 .notice { padding: 11px 13px; border-left: 2px solid var(--accent); background: light-dark(#f0f1ff, #272c51); color: var(--ink); }

@@ -161,7 +161,7 @@ export function App() {
             </div>}
           </HiringFeature>
         )}
-        {showingEvents && <SearchEvents key={page} initialName={new URLSearchParams(query).get('name') ?? ''} onSearch={value => {
+        {showingEvents && <SearchEvents query={query} onSearch={value => {
           setQuery(value);
           setRefresh(current => current + 1);
           setNotice('');

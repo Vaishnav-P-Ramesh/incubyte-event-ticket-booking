@@ -284,6 +284,11 @@ test('an admin creates an event and a member searches, books and cancels tickets
   await dialog.getByLabel('Tickets').fill('2');
   await dialog.getByRole('button', { name: 'Confirm booking' }).click();
   await expect(page.getByRole('button', { name: 'Sold out' })).toBeDisabled();
+  await filters.click();
+  await expect(page.getByLabel('Event name')).toHaveValue('strings');
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(filters).toHaveAccessibleName('Filters');
+  await expect(filters).toHaveAttribute('aria-expanded', 'false');
 
   await page.getByRole('link', { name: 'My bookings' }).click();
   await expect(page.getByRole('heading', { name: 'My bookings' })).toBeVisible();
