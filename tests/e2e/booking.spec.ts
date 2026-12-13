@@ -65,6 +65,7 @@ test('featured screenings lead to the matching booking view on the same page', a
   await page.getByLabel('Password').fill(admin.password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Search results' })).toBeVisible();
+  await page.getByRole('button', { name: /^Filters/ }).click();
   await expect(page.getByLabel('Event name')).toHaveValue(film);
   const card = page.getByRole('article').filter({ has: page.getByRole('heading', { name: film }) });
   await expect(card.getByRole('img', { name: `${film} poster` })).toBeVisible();
@@ -131,6 +132,7 @@ test('the Incubyte feature shows sample registrations and leads to booking', asy
   await page.getByLabel('Email').fill(admin.email);
   await page.getByLabel('Password').fill(admin.password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('button', { name: /^Filters/ }).click();
   await expect(page.getByLabel('Event name')).toHaveValue('Incubyte Hiring');
   await page.getByRole('link', { name: 'Events', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Events', exact: true })).toBeVisible();
@@ -266,8 +268,16 @@ test('an admin creates an event and a member searches, books and cancels tickets
   if (capture) await page.screenshot({ path: 'docs/screenshots/mobile-events.png', animations: 'disabled' });
   await page.setViewportSize({ width: 1280, height: 720 });
 
+  const filters = page.getByRole('button', { name: /^Filters/ });
+  await expect(filters).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByLabel('Event name')).toBeHidden();
+  await filters.click();
+  await expect(filters).toHaveAttribute('aria-expanded', 'true');
   await page.getByLabel('Event name').fill('strings');
   await page.getByRole('button', { name: 'Search events' }).click();
+  await expect(filters).toHaveAttribute('aria-expanded', 'false');
+  await expect(filters).toHaveAccessibleName('Filters (1)');
+  await expect(filters).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Midnight Strings' })).toBeVisible();
   await page.getByRole('button', { name: 'Book Midnight Strings' }).click();
   const dialog = page.getByRole('dialog');
