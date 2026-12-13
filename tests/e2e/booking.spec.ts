@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { localDateTime } from '../../src/api';
+import { districtEvents } from '../../shared/district-events';
 
 const admin = { email: 'admin@example.test', password: 'admin-test-passphrase' };
 const startsAt = localDateTime(new Date(Date.now() + 7 * 24 * 60 * 60 * 1_000).toISOString());
@@ -182,6 +183,38 @@ test('dark mode follows the system and saves an override across sign-in and relo
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Add event' }).click();
   await expect(page.getByRole('dialog')).toHaveCSS('background-color', 'rgb(27, 29, 42)');
+});
+
+test('every District event shows its own cover and can show more images', async ({ page }) => {
+  const login = await page.request.post('/api/auth/login', { data: admin });
+  expect(login.ok()).toBeTruthy();
+  const { token } = await login.json();
+  for (const event of districtEvents) {
+    const created = await page.request.post('/api/events', {
+      headers: { Authorization: `Bearer ${token}` },
+      data: { ...event, startsAt: new Date(Date.now() + 14 * 86_400_000).toISOString() },
+    });
+    expect(created.status()).toBe(201);
+  }
+  await page.goto('/');
+  await signIn(page, admin.email, admin.password);
+  const district = page.getByRole('region', { name: 'Live events and experiences' });
+  const sources = new Set<string>();
+  for (const event of districtEvents) {
+    const card = district.getByRole('article').filter({ has: page.getByRole('heading', { name: event.name, exact: true }) });
+    const cover = card.getByRole('img', { name: `${event.name} cover`, exact: true });
+    await cover.scrollIntoViewIfNeeded();
+    await expect.poll(() => cover.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    sources.add((await cover.getAttribute('src'))!);
+  }
+  expect(sources.size).toBe(districtEvents.length);
+
+  const anime = district.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Anime India Bangalore', exact: true }) });
+  await anime.getByRole('button', { name: 'Next image' }).click();
+  const poster = anime.getByRole('img', { name: 'Anime India Bangalore poster' });
+  await expect.poll(() => poster.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await anime.getByRole('button', { name: 'Previous image' }).click();
+  await expect(anime.getByRole('img', { name: 'Anime India Bangalore cover' })).toBeVisible();
 });
 
 async function signIn(page: Page, email: string, password: string) {
