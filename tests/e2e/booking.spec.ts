@@ -48,6 +48,7 @@ test('featured screenings lead to the matching booking view on the same page', a
   const cinema = page.getByRole('dialog');
   await cinema.getByRole('button', { name: 'Seat A2' }).click();
   await cinema.getByRole('button', { name: 'Seat A3' }).click();
+  if (capture) await cinema.screenshot({ path: 'docs/screenshots/cinema-seats.png', animations: 'disabled' });
   await cinema.getByRole('button', { name: 'Review booking' }).click();
   await expect(cinema.getByText('A2, A3', { exact: true })).toBeVisible();
   await cinema.getByRole('button', { name: 'Confirm booking' }).click();

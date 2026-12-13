@@ -4,6 +4,8 @@ import { Router } from 'express';
 import { z } from 'zod';
 import type { User } from './auth.js';
 import { HttpError, validate } from './http.js';
+import { maximumNumberedSeats } from '../shared/cinema.js';
+import { getCinemaPlan, parseSeatNumbers } from './cinema.js';
 
 type BookingRow = {
   id: string;
@@ -18,14 +20,21 @@ type BookingRow = {
   venue: string;
   startsAt: number;
   deletedAt: number | null;
+  assignedSeats: string;
 };
 
-const ticketsSchema = z.object({ tickets: z.number().int().positive() });
+const ticketsSchema = z.object({
+  tickets: z.number().int().positive(),
+  seatNumbers: z.array(z.number().int().min(1).max(maximumNumberedSeats)).min(1).max(maximumNumberedSeats).optional(),
+}).refine(({ tickets, seatNumbers }) => !seatNumbers
+  || (seatNumbers.length === tickets && new Set(seatNumbers).size === tickets),
+{ path: ['seatNumbers'], message: 'Choose one distinct seat for each ticket.' });
 const selectBooking = `
   SELECT b.id, b.user_id AS userId, b.event_id AS eventId, b.tickets,
     b.total_minor AS totalMinor, b.booked_at AS bookedAt, b.status,
     e.code AS eventCode, e.name AS eventName, e.venue, e.starts_at AS startsAt,
-    e.deleted_at AS deletedAt
+    e.deleted_at AS deletedAt,
+    coalesce((SELECT group_concat(seat_number) FROM booking_seats WHERE booking_id = b.id), '') AS assignedSeats
   FROM bookings b JOIN events e ON e.id = b.event_id
 `;
 
@@ -43,6 +52,11 @@ export function initializeBookings(db: DatabaseQuery) {
     ) STRICT;
     CREATE INDEX IF NOT EXISTS booking_user_date ON bookings (user_id, booked_at DESC);
     CREATE INDEX IF NOT EXISTS confirmed_event_bookings ON bookings (event_id) WHERE status = 'confirmed';
+    CREATE TABLE IF NOT EXISTS booking_seats (
+      booking_id TEXT NOT NULL REFERENCES bookings(id),
+      seat_number INTEGER NOT NULL CHECK (seat_number > 0),
+      PRIMARY KEY (booking_id, seat_number)
+    ) STRICT;
   `);
 }
 
@@ -52,6 +66,7 @@ function bookingResponse(row: BookingRow) {
     userId: row.userId,
     eventId: row.eventId,
     tickets: row.tickets,
+    seatNumbers: parseSeatNumbers(row.assignedSeats),
     totalPrice: row.totalMinor / 100,
     bookedAt: new Date(row.bookedAt).toISOString(),
     status: row.status,
@@ -72,8 +87,12 @@ export function bookingRoutes(db: Database, now: () => number) {
   const findBooking = (connection: DatabaseQuery, id: string) =>
     connection.first<BookingRow>(`${selectBooking} WHERE b.id = ?`, id);
 
+  events.get('/:id/seats', async (request, response) => {
+    response.json(await getCinemaPlan(db, request.params.id, now()));
+  });
+
   events.post('/:id/book', async (request, response) => {
-    const { tickets } = validate(ticketsSchema, request.body);
+    const { tickets, seatNumbers } = validate(ticketsSchema, request.body);
     const eventId = request.params.id;
     const user = response.locals.user as User;
     const booking = await db.transaction(async transaction => {
@@ -85,6 +104,13 @@ export function bookingRoutes(db: Database, now: () => number) {
       const bookedAt = now();
       if (event.startsAt <= bookedAt) throw new HttpError(409, 'This event has already started.');
       if (tickets > event.availableSeats) throw new HttpError(409, 'There are not enough seats available.');
+      if (seatNumbers) {
+        const plan = await getCinemaPlan(transaction, eventId, bookedAt);
+        if (seatNumbers.some(seat => seat > plan.capacity)) throw new HttpError(400, 'Choose seats within the numbered layout.');
+        if (seatNumbers.some(seat => plan.unavailable.includes(seat))) {
+          throw new HttpError(409, 'Some selected seats are no longer available. Choose again.');
+        }
+      }
       const total = event.price * tickets;
       if (!Number.isSafeInteger(total)) throw new HttpError(400, 'Booking total exceeds the supported limit.');
 
@@ -94,6 +120,13 @@ export function bookingRoutes(db: Database, now: () => number) {
         INSERT INTO bookings (id, user_id, event_id, tickets, unit_minor, total_minor, booked_at, status)
         VALUES (?, ?, ?, ?, ?, ?, ?, 'confirmed')
       `, id, user.id, eventId, tickets, event.price, total, bookedAt);
+      if (seatNumbers) {
+        const values = seatNumbers.map(() => '(?, ?)').join(', ');
+        await transaction.run(
+          `INSERT INTO booking_seats (booking_id, seat_number) VALUES ${values}`,
+          ...seatNumbers.flatMap(seat => [id, seat]),
+        );
+      }
       const created = await findBooking(transaction, id);
       if (!created) throw new Error('The booking could not be read within its transaction.');
       return bookingResponse(created);

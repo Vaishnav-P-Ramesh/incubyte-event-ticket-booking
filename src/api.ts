@@ -15,6 +15,7 @@ export type Booking = {
   eventId: string;
   userId: string;
   tickets: number;
+  seatNumbers: number[];
   totalPrice: number;
   bookedAt: string;
   status: 'confirmed' | 'cancelled';

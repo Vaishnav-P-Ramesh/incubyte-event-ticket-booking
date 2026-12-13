@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { cost, localDateTime, message, type Booking, type SessionRequest, type TicketEvent } from './api';
 import type { EventAction } from './Events';
 import { isDemoScreening } from '../shared/screenings';
+import { CinemaBooking } from './CinemaBooking';
 
 export type Action = { kind: 'create' }
   | { kind: EventAction; event: TicketEvent }
@@ -22,9 +23,19 @@ function EventFields({ event }: { event?: TicketEvent }) {
   );
 }
 
-export function ActionDialog({ action, call, onClose, onComplete }: {
+type ActionDialogProps = {
   action: Action; call: SessionRequest; onClose: () => void; onComplete: (notice: string) => void;
-}) {
+};
+
+export function ActionDialog(props: ActionDialogProps) {
+  const { action, call, onClose, onComplete } = props;
+  if (action.kind === 'book' && isDemoScreening(action.event)) {
+    return <CinemaBooking event={action.event} call={call} onClose={onClose} onComplete={onComplete} />;
+  }
+  return <StandardActionDialog {...props} />;
+}
+
+function StandardActionDialog({ action, call, onClose, onComplete }: ActionDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [tickets, setTickets] = useState('1');
   const [pending, setPending] = useState(false);
@@ -57,7 +68,6 @@ export function ActionDialog({ action, call, onClose, onComplete }: {
       submitLabel = 'Confirm booking';
       fields = <>
         <p className="dialog-context">{action.event.name}</p>
-        {isDemoScreening(action.event) && <p className="field-hint">This is a demo reservation. It does not provide admission to a cinema.</p>}
         <label>Tickets<input name="tickets" type="number" min="1" max={action.event.availableSeats} step="1" required value={tickets} onChange={event => setTickets(event.target.value)} /></label>
         <div className="dialog-total"><span>Total</span><strong>{cost(action.event.price * Number(tickets))}</strong></div>
       </>;

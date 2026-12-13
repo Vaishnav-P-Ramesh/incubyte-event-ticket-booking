@@ -229,6 +229,30 @@ dialog {
 }
 dialog::backdrop { background: #16172c84; }
 dialog h2 { margin-bottom: 15px; font-size: 2.6rem; line-height: 1; }
+.cinema-dialog { width: min(calc(100% - 30px), 660px); }
+.cinema-heading { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 15px; }
+.cinema-heading h2 { margin-bottom: 6px; }
+.cinema-show { color: var(--muted); font-size: .9rem; }
+.cinema-show strong { color: var(--ink); }
+.cinema-auditorium { padding: clamp(9px, 3vw, 22px); background: var(--panel); border: 1px solid var(--line); }
+.cinema-screen { width: 74%; margin: 0 auto 17px; text-align: center; border-top: 2px solid var(--accent); border-radius: 60% 60% 0 0; padding: 7px 0 0; font-size: .83rem; color: var(--muted); }
+.cinema-seat-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(3px, 1vw, 8px); width: min(100%, 425px); margin: auto; }
+.cinema-seat { height: clamp(32px, 7vw, 42px); min-width: 0; background: white; border: 1px solid #a9abba; border-radius: 8px 8px 3px 3px; font: clamp(.7rem, 2vw, .84rem)/1 var(--mono); }
+.cinema-seat:hover:enabled { border-color: var(--accent); color: var(--accent); }
+.cinema-seat[aria-pressed="true"], .cinema-seat[aria-pressed="true"]:hover { background: var(--accent); border-color: var(--accent); color: white; }
+.cinema-seat:disabled { background: #e2e2e9; border-style: dashed; color: #666777; }
+.cinema-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px 16px; margin-top: 15px; color: var(--muted); font-size: .77rem; }
+.cinema-legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border: 1px solid #a9abba; background: white; margin-right: 5px; }
+.cinema-legend span:nth-child(2)::before { background: var(--accent); border-color: var(--accent); }
+.cinema-legend span:nth-child(3)::before { background: #e2e2e9; border-style: dashed; }
+.cinema-review { background: var(--panel); padding: 0 15px; }
+.cinema-review div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 20px; border-bottom: 1px solid var(--line); padding: 10px 0; }
+.cinema-review div:last-child { border-bottom: 0; }
+.cinema-review dd { font-weight: 600; overflow-wrap: anywhere; }
+.cinema-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 13px; border-top: 1px solid var(--line); padding: 12px 2px 3px; }
+.cinema-footer > div:first-child { display: grid; gap: 2px; }
+.cinema-footer > div:first-child span { color: var(--muted); font-size: .82rem; }
+.cinema-footer strong { font-size: 1.14rem; }
 .event-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; }
 .dialog-context { font-weight: 650; }

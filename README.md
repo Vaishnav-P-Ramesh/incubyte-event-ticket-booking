@@ -54,6 +54,8 @@ vercel env run -e production -- node --import tsx server/create-admin.ts --hoste
 
 ![Booking history with a confirmed ticket booking and cancellation action](docs/screenshots/bookings.png)
 
+![Cinema seating plan with two seats selected before booking review](docs/screenshots/cinema-seats.png)
+
 [Mobile landing and sign-in](docs/screenshots/mobile-sign-in.png) · [Mobile events dashboard](docs/screenshots/mobile-events.png)
 
 ## API
@@ -71,7 +73,8 @@ All event and booking routes require an `Authorization: Bearer <token>` header. 
 | `PUT /api/events/:id` | Admin | `code`, `name`, `venue`, `category`, `startsAt`, `price` |
 | `DELETE /api/events/:id` | Admin | Removes the event from discovery |
 | `POST /api/events/:id/add-seats` | Admin | `{ "seats": 50 }` |
-| `POST /api/events/:id/book` | Signed in | `{ "tickets": 2 }` |
+| `GET /api/events/:id/seats` | Signed in | Numbered seat plan for a demo screening |
+| `POST /api/events/:id/book` | Signed in | `{ "tickets": 2 }`, or `{ "tickets": 2, "seatNumbers": [2, 3] }` for a numbered screening |
 | `GET /api/bookings/me` | Signed in | The signed-in account’s booking history |
 | `POST /api/bookings/:id/cancel` | Booking owner | Returns the tickets before the event starts |
 
@@ -82,6 +85,8 @@ Search combines the supplied filters. Name and venue accept partial matches, and
 Set `ADMIN_EMAIL` and `ADMIN_PASSWORD`, start the backend, then run `npm run seed:screenings`. Set `EVENTLINE_URL` to seed a hosted Eventline instance. Each screening has a stable code, so rerunning the command preserves existing events and inventory.
 
 Film titles come from [District’s upcoming movies](https://www.district.in/movies/upcoming-movies). Eventline’s demo schedules, venues, prices and reservations are fictional.
+
+Choose a screening, select numbered seats, review the total and confirm in the same page. Confirmed reservations store the selected seats in My bookings. Cancelling releases those seats, and earlier quantity-only bookings still count against capacity. Demo screenings above 200 seats use quantity-based booking.
 
 ## Booking and inventory
 

@@ -1,4 +1,5 @@
 import { cost, showDate, type Booking } from './api';
+import { seatLabel } from '../shared/cinema';
 
 export function BookingList({ bookings, now, onCancel }: {
   bookings: Booking[]; now: number; onCancel: (booking: Booking) => void;
@@ -21,6 +22,7 @@ export function BookingList({ bookings, now, onCancel }: {
               <span className={`booking-status ${booking.status}`}>{booking.status === 'confirmed' ? 'Confirmed' : 'Cancelled'}</span>
               <strong>{cost(booking.totalPrice)}</strong>
               <span>{booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}</span>
+              {booking.seatNumbers.length > 0 && <span>Seats {booking.seatNumbers.map(seatLabel).join(', ')}</span>}
             </div>
             {canCancel && <button className="button secondary" onClick={() => onCancel(booking)}>Cancel booking</button>}
           </li>
