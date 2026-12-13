@@ -162,7 +162,21 @@ test('the Incubyte feature shows sample registrations and leads to booking', asy
 
 test('the signed-out header takes mobile users straight to the sign-in form', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
+  const shell = page.locator('.landing-shell');
+  await expect(shell).toHaveCSS('animation-name', 'ticks-drift');
+  const displacement = await shell.evaluate(element => {
+    const drift = element.getAnimations()[0];
+    drift.pause();
+    drift.currentTime = 0;
+    const start = getComputedStyle(element).backgroundPositionY;
+    drift.currentTime = 2500;
+    return [start, getComputedStyle(element).backgroundPositionY];
+  });
+  expect(displacement).toEqual(['0px, 0px', '20px, 20px']);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(shell).toHaveCSS('animation-name', 'none');
   if (capture) await page.screenshot({ path: 'docs/screenshots/mobile-sign-in.png', fullPage: true, animations: 'disabled' });
   await page.getByRole('banner').getByRole('link', { name: 'Sign in' }).click({ timeout: 3500 });
   await expect(page.getByLabel('Email')).toBeFocused();
