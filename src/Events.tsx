@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import { cost, showDate, type TicketEvent } from './api';
-import { isDemoScreening } from '../shared/screenings';
+import { MoviePoster, moviePoster } from './MoviePoster';
 
 export type EventAction = 'book' | 'edit' | 'addSeats' | 'delete';
 
@@ -53,11 +53,12 @@ export function EventCard({ event, now, admin, onAction }: {
 }) {
   const started = Date.parse(event.startsAt) <= now;
   const soldOut = event.availableSeats === 0;
+  const poster = moviePoster(event);
   return (
     <article className="event-card">
-      <div className={`event-cover tone-${categoryColor(event.category)}`}>
-        <span className="cover-pattern" aria-hidden="true" />
-        <span className="category">{isDemoScreening(event) ? 'Demo screening' : event.category}</span>
+      <div className={`event-cover tone-${categoryColor(event.category)}${poster ? ' event-cover-poster' : ''}`}>
+        {poster ? <MoviePoster poster={poster} /> : <span className="cover-pattern" aria-hidden="true" />}
+        <span className="category">{event.category}</span>
       </div>
       <div className="card-body">
         <time className="card-date" dateTime={event.startsAt}>{showDate(event.startsAt)}</time>

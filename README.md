@@ -84,7 +84,7 @@ Search combines the supplied filters. Name and venue accept partial matches, and
 
 Set `ADMIN_EMAIL` and `ADMIN_PASSWORD`, start the backend, then run `npm run seed:screenings`. Set `EVENTLINE_URL` to seed a hosted Eventline instance. Each screening has a stable code, so rerunning the command preserves existing events and inventory.
 
-Film titles come from [District’s upcoming movies](https://www.district.in/movies/upcoming-movies). Eventline’s demo schedules, venues, prices and reservations are fictional.
+Film titles and posters come from [District’s movie listings](https://www.district.in/movies/). Eventline’s demo schedules, venues, prices and reservations are fictional.
 
 Choose a screening, select numbered seats, review the total and confirm in the same page. Confirmed reservations store the selected seats in My bookings. Cancelling releases those seats, and earlier quantity-only bookings still count against capacity. Demo screenings above 200 seats use quantity-based booking.
 
