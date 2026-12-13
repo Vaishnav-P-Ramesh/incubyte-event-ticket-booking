@@ -140,6 +140,27 @@ test('the signed-out header takes mobile users straight to the sign-in form', as
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
+test('dark mode follows the system and saves an override across sign-in and reload', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 820 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: 'Dark mode' });
+  const root = page.locator('html');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(root).toHaveCSS('background-color', 'rgb(17, 18, 27)');
+  await expect(page.getByLabel('Email')).toHaveCSS('background-color', 'rgb(27, 29, 42)');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await toggle.click();
+  await expect(root).toHaveCSS('color-scheme', 'light');
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await signIn(page, admin.email, admin.password);
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Add event' }).click();
+  await expect(page.getByRole('dialog')).toHaveCSS('background-color', 'rgb(27, 29, 42)');
+});
+
 async function signIn(page: Page, email: string, password: string) {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
