@@ -59,6 +59,22 @@ test('numbered cinema seats are reserved once and released on cancellation', asy
   expect((await myBookings(owner)).body).toEqual([expect.objectContaining({ status: 'cancelled', seatNumbers: [2] })]);
 });
 
+test('the ten hiring seats support named reservations, conflicts and cancellation', async () => {
+  const id = await createEvent(10, { code: 'DEMO-HIRING-INCUBYTE', category: 'Hiring' });
+  const path = `/api/events/${id}`;
+  const plan = () => api.request(`${path}/seats`, 'GET', undefined, memberToken);
+  expect(await plan()).toMatchObject({ status: 200, body: { capacity: 10, availableSeats: 10, unavailable: [] } });
+  const reserve = (seat: number, token: string) => api.request(`${path}/book`, 'POST', { tickets: 1, seatNumbers: [seat] }, token);
+  expect((await reserve(11, memberToken)).status).toBe(400);
+  const competing = await Promise.all([memberToken, otherToken].map(token => reserve(10, token)));
+  expect(competing.map(result => result.status).sort()).toEqual([201, 409]);
+  const winner = competing.findIndex(result => result.status === 201);
+  expect((await plan()).body).toMatchObject({ capacity: 10, availableSeats: 9, unavailable: [10] });
+  expect((await cancel(competing[winner].body.id, [memberToken, otherToken][winner])).status).toBe(200);
+  expect((await plan()).body).toMatchObject({ availableSeats: 10, unavailable: [] });
+  expect((await api.request(`${path}/add-seats`, 'POST', { seats: 1 }, adminToken)).status).toBe(400);
+});
+
 test('numbered cinema bookings respect existing quantity reservations and reject invalid seat selections', async () => {
   const id = await createEvent(3, { code: 'DEMO-MOVIE-QUANTITY', category: 'Cinema' });
   expect((await book(id, 1)).status).toBe(201);

@@ -131,8 +131,25 @@ test('the Incubyte feature shows sample registrations and leads to booking', asy
   await page.getByLabel('Password').fill(admin.password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByLabel('Event name')).toHaveValue('Incubyte Hiring');
-  await page.getByRole('button', { name: 'Book Incubyte Hiring' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('link', { name: 'Events', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Events', exact: true })).toBeVisible();
+  await expect(feature).toBeVisible();
+  expect(await feature.evaluate(card => Boolean(card.compareDocumentPosition(document.querySelector('.filters')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBeTruthy();
+  await feature.getByRole('button', { name: 'Book Incubyte Hiring' }).click();
+  const dialog = page.getByRole('dialog');
+  const table = dialog.getByRole('group', { name: 'Hiring seat map' });
+  await expect(table.getByRole('button')).toHaveCount(10);
+  await table.getByRole('button', { name: 'Seat B5', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Review booking' }).click();
+  await expect(dialog.getByText('B5', { exact: true })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Confirm booking' }).click();
+  const booked = table.getByRole('button', { name: 'Seat B5, booked' });
+  await expect(booked).toBeDisabled();
+  await expect(booked).toHaveCSS('background-color', 'rgb(156, 38, 55)');
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(feature.getByText('9', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'My bookings' }).click();
+  await expect(page.getByText('Seats B5', { exact: true })).toBeVisible();
 });
 
 test('the signed-out header takes mobile users straight to the sign-in form', async ({ page }) => {
@@ -169,7 +186,7 @@ async function signIn(page: Page, email: string, password: string) {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Upcoming events' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Events', exact: true })).toBeVisible();
 }
 
 async function eventForm(page: Page, name: string, code: string, category = 'Concert', venue = 'Civic Hall') {
