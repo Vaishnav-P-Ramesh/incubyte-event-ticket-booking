@@ -34,7 +34,7 @@ The movie-lineup checks verify that listed and upcoming movies are separated, an
 
 The desktop layout check verifies that the sign-in form appears beside the ticket artwork in the opening viewport.
 
-The cinema checks verify numbered-seat conflicts, cancellation releasing seats, and quantity-only reservations counting against the same capacity. Chromium verifies that the selected seat labels appear in both booking review and My bookings.
+The cinema checks verify numbered-seat conflicts, cancellation releasing seats, and quantity-only reservations counting against the same capacity. Chromium verifies that the selected seat labels appear in both booking review and My bookings, and that seat feedback follows the browser’s reduced-motion preference.
 
 The fresh-checkout smoke test installed dependencies with `npm ci`, created the SQLite file with `npm run admin:create` and started both servers. It created an event through the frontend proxy, registered a member, booked two tickets and verified that cancellation returned both seats.
 

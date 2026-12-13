@@ -298,19 +298,68 @@ dialog h2 { margin-bottom: 15px; font-size: 2.6rem; line-height: 1; }
   .event-fields { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root { scroll-behavior: smooth; }
+  :root {
+    --motion-out: cubic-bezier(.2, .65, .28, 1);
+    scroll-behavior: smooth;
+  }
   .auth-intro, .page-hero, .landing-section-heading { animation: content-arrive .48s ease-out both; }
   .ticket-stack { animation: ticket-arrive .8s cubic-bezier(.19,.76,.29,1) both; }
   .screening-card, .event-card, .booking-row { animation: content-arrive .37s ease-out both; }
   .screening-card:nth-child(3n + 2), .event-card:nth-child(3n + 2) { animation-delay: 55ms; }
   .screening-card:nth-child(3n + 3), .event-card:nth-child(3n + 3) { animation-delay: 110ms; }
-  .notice { animation: content-arrive .24s ease-out both; }
+  .filters, .notice, .cinema-auditorium, .cinema-review { animation: content-arrive .27s var(--motion-out) both; }
+  .booking-status { animation: status-arrive .30s var(--motion-out) both; }
   dialog[open] { animation: dialog-arrive .24s ease-out both; }
   dialog[open]::backdrop { animation: shade-arrive .24s ease-out both; }
-  label > input { transition: border-color .15s ease; }
+
+  .header-inner nav a { position: relative; border-bottom-color: transparent; }
+  .header-inner nav a::after {
+    content: ""; position: absolute; inset: auto 0 -2px; height: 2px;
+    background: var(--accent); scale: 0 1; transform-origin: left;
+    transition: scale .23s var(--motion-out); pointer-events: none;
+  }
+  .header-inner nav a:is([aria-current], :hover, :focus-visible)::after { scale: 1; }
+  .button { transition: background-color .15s, translate .15s, box-shadow .15s, scale .16s var(--motion-out); }
+  .button:active:enabled, a.button:active { scale: .97; }
+  .text-button { transition: color .18s var(--motion-out); }
+  .text-button:active { color: var(--ink); }
+  label > input { transition: border-color .16s, box-shadow .18s var(--motion-out); }
+  label > input:focus { box-shadow: 0 0 0 3px #2937e619; }
+  .poster-frame img { transition: scale .45s var(--motion-out); }
+  .screening-card:focus-within .poster-frame img,
+  .event-card:focus-within .poster-frame img { scale: 1.045; }
+  .ticket-sheet { transition: translate .5s var(--motion-out); }
   .screening-art span, .cover-pattern { transition: translate .25s ease; }
-  .screening-card:hover .screening-art span:first-child,
-  .event-card:hover .cover-pattern { translate: -5px -4px; }
+  .cinema-seat {
+    transition: translate .18s var(--motion-out), background-color .18s, border-color .18s, color .18s;
+  }
+  .cinema-seat[aria-pressed="true"] { animation: seat-confirm .24s var(--motion-out); }
+  .empty[role="status"]::after {
+    content: ""; display: inline-block; width: .42rem; aspect-ratio: 1; margin-inline-start: .5rem;
+    vertical-align: .12em; border-radius: 50%; background: var(--accent);
+    animation: waiting-pulse .9s var(--motion-out) infinite alternate;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .screening-card:hover .poster-frame img,
+    .event-card:hover .poster-frame img { scale: 1.045; }
+    .screening-card:hover .screening-art span:first-child,
+    .event-card:hover .cover-pattern { translate: -5px -4px; }
+    .ticket-illustration:hover .ticket-sheet-top { translate: 0 -9px; }
+    .ticket-illustration:hover .ticket-sheet-middle { translate: 6px 3px; }
+    .ticket-illustration:hover .ticket-sheet-bottom { translate: -5px 7px; }
+    .cinema-seat:hover:enabled { translate: 0 -2px; }
+  }
+
+  @supports (animation-timeline: view()) {
+    .screening-card, .event-card, .booking-row {
+      animation: viewport-arrive auto linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+    .screening-card:nth-child(n), .event-card:nth-child(n) { animation-delay: 0s; }
+    .screening-card:focus-within, .event-card:focus-within, .booking-row:focus-within { animation: none; }
+  }
 }
 @keyframes content-arrive {
   from { opacity: 0; translate: 0 10px; }
@@ -325,6 +374,24 @@ dialog h2 { margin-bottom: 15px; font-size: 2.6rem; line-height: 1; }
   to { opacity: 1; scale: 1; translate: 0 0; }
 }
 @keyframes shade-arrive { from { opacity: 0; } to { opacity: 1; } }
+@keyframes viewport-arrive {
+  from { opacity: .68; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes status-arrive {
+  from { opacity: .55; scale: .94; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes seat-confirm {
+  35% { scale: .9; }
+  72% { scale: 1.07; }
+  100% { scale: 1; }
+}
+@keyframes waiting-pulse {
+  from { opacity: .45; scale: .8; }
+  to { opacity: 1; scale: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
+  .primary:hover:enabled, .accent:hover:enabled { translate: none; }
 }
