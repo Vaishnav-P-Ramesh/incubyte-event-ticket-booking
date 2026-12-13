@@ -31,12 +31,28 @@ test('featured screenings lead to the matching booking view on the same page', a
     },
   });
   expect(event.status()).toBe(201);
+  const upcomingFilm = 'Upcoming cinema fixture';
+  const future = await page.request.post('/api/events', {
+    headers: { Authorization: `Bearer ${token}` },
+    data: {
+      code: 'DEMO-MOVIE-UPCOMING-FIXTURE', name: upcomingFilm, venue: 'Eventline Demo Cinema', category: 'Cinema',
+      startsAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1_000).toISOString(), price: 210, availableSeats: 12,
+    },
+  });
+  expect(future.status()).toBe(201);
 
   await page.goto('/');
   const navigationStart = await page.evaluate(() => performance.timeOrigin);
-  const featured = page.getByRole('region', { name: 'Featured screenings' });
+  const featured = page.getByRole('region', { name: 'Listed movies' });
   await page.getByRole('link', { name: 'Browse screenings', exact: true }).click();
   await expect(featured.getByRole('heading', { name: film })).toBeVisible();
+  const upcoming = page.getByRole('region', { name: 'Upcoming movies' });
+  await expect(upcoming.getByRole('heading', { name: upcomingFilm })).toBeVisible();
+  await expect(featured.getByRole('heading', { name: upcomingFilm })).toHaveCount(0);
+  await expect(upcoming.getByRole('heading', { name: film })).toHaveCount(0);
+  const listedPosition = await featured.boundingBox();
+  const upcomingPosition = await upcoming.boundingBox();
+  expect(upcomingPosition!.y).toBeGreaterThan(listedPosition!.y);
   const poster = featured.getByRole('img', { name: `${film} poster` });
   await expect(poster).toBeVisible({ timeout: 3500 });
   await poster.scrollIntoViewIfNeeded();

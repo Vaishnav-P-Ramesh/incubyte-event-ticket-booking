@@ -44,6 +44,16 @@ test('the public screening preview includes only upcoming demo cinema events', a
   expect((await api.request('/api/events')).status).toBe(401);
 });
 
+test('the listed and upcoming movie lineups stay separate', async () => {
+  const listed = await create({ code: 'DEMO-MOVIE-LISTED', category: 'Cinema', name: 'Listed film' });
+  const upcoming = await create({ code: 'DEMO-MOVIE-UPCOMING-PREVIEW', category: 'Cinema', name: 'Upcoming film' });
+  await create({ code: 'DEMO-MOVIE-UPCOMING-NOW', category: 'Cinema', startsAt: '2035-06-01T12:00:00Z' });
+  expect((await api.request('/api/featured-screenings')).body).toEqual([listed.body]);
+  const next = await api.request('/api/featured-screenings?section=upcoming');
+  expect(next.status).toBe(200);
+  expect(next.body).toEqual([upcoming.body]);
+});
+
 test('admin creates an event with all required fields and members can list it', async () => {
   const created = await create();
   expect(created.status).toBe(201);
